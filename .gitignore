@@ -1,0 +1,10 @@
+node_modules/
+__pycache__/
+*.pyc
+build/
+out/
+out3/
+fr3/
+frames/
+frames_out/
+.run.js

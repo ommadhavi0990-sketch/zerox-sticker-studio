@@ -1,0 +1,108 @@
+name: Generate Sticker
+run-name: "Render ${{ inputs.source_id || 'sticker' }} [${{ inputs.job_id || github.run_id }}]"
+
+on:
+  workflow_dispatch:
+    inputs:
+      job_id:
+        description: "Unique Job ID"
+        required: true
+        type: string
+      source_id:
+        description: "Sticker source ID from catalog.json"
+        required: true
+        type: string
+      params_json:
+        description: "JSON string of text parameters"
+        required: false
+        default: "{}"
+        type: string
+      logo_b64:
+        description: "Optional base64-encoded logo image"
+        required: false
+        default: ""
+        type: string
+      logo_fit:
+        description: "Logo fit mode: cover or contain"
+        required: false
+        default: "cover"
+        type: string
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Ensure ffmpeg with libvpx-vp9
+        run: |
+          if ! ffmpeg -encoders 2>/dev/null | grep -q libvpx-vp9; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq ffmpeg
+          fi
+
+      - name: Setup Python dependencies
+        if: ${{ !startsWith(inputs.source_id, 'bgmi_') }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Python packages
+        if: ${{ !startsWith(inputs.source_id, 'bgmi_') }}
+        run: |
+          python -m pip install --quiet pillow numpy
+          if [[ "${{ inputs.source_id }}" == "01_zerox_gfx_tg" || "${{ inputs.source_id }}" == "10_zerox_gfx_v2" ]]; then
+            python -m pip install --quiet opencv-python-headless
+          fi
+
+      - name: Setup Node & Playwright (BGMI sources)
+        if: ${{ startsWith(inputs.source_id, 'bgmi_') }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install Playwright & Chromium
+        if: ${{ startsWith(inputs.source_id, 'bgmi_') }}
+        run: |
+          npm install --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+
+      - name: Render Sticker
+        env:
+          JOB_ID: ${{ inputs.job_id }}
+          SOURCE_ID: ${{ inputs.source_id }}
+          PARAMS_JSON: ${{ inputs.params_json }}
+          LOGO_B64: ${{ inputs.logo_b64 }}
+          LOGO_FIT: ${{ inputs.logo_fit }}
+        run: |
+          mkdir -p out
+          python3 - << 'PY'
+          import os, subprocess, sys
+          logo_path = ""
+          b64 = os.environ.get("LOGO_B64", "").strip()
+          if b64:
+              import base64
+              if "," in b64 and b64.startswith("data:"):
+                  b64 = b64.split(",", 1)[1]
+              logo_path = "out/uploaded_logo.bin"
+              with open(logo_path, "wb") as f:
+                  f.write(base64.b64decode(b64))
+          cmd = [
+              sys.executable, "scripts/generate.py",
+              "--source", os.environ["SOURCE_ID"],
+              "--params-json", os.environ.get("PARAMS_JSON", "{}"),
+              "--logo-fit", os.environ.get("LOGO_FIT", "cover"),
+              "--out", f"out/{os.environ['SOURCE_ID']}_{os.environ['JOB_ID']}.webm",
+          ]
+          if logo_path:
+              cmd += ["--logo-file", logo_path]
+          subprocess.run(cmd, check=True)
+          PY
+
+      - name: Upload Sticker Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: sticker-${{ inputs.job_id }}
+          path: out/*.webm
+          retention-days: 7

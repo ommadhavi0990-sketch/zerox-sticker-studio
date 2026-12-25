@@ -1,0 +1,568 @@
+[
+  {
+    "id": "09_payment_cash",
+    "name": "Payment Cash Flow",
+    "tag": "Payment • Flying Cash & Flip",
+    "category": "payment",
+    "dimensions": "512x148",
+    "engine": "py_pack",
+    "target": "09_pay_cash",
+    "preview": "previews/09_payment_cash.webm",
+    "fields": [
+      {
+        "key": "pay_title",
+        "label": "Main Heading",
+        "default": "PAYMENT RECEIVED"
+      },
+      {
+        "key": "pay_line2",
+        "label": "Bottom Line / Brand",
+        "default": "THANK YOU  •  ZEROX GFX"
+      }
+    ],
+    "logo_path": "assets/logo.jpg",
+    "logo_mode": "jpg"
+  },
+  {
+    "id": "06_payment_coins",
+    "name": "Payment Coins Drop",
+    "tag": "Payment • Gold Coins & Tick",
+    "category": "payment",
+    "dimensions": "512x148",
+    "engine": "py_pack",
+    "target": "06_pay_coins",
+    "preview": "previews/06_payment_coins.webm",
+    "fields": [
+      {
+        "key": "pay_title",
+        "label": "Main Heading",
+        "default": "PAYMENT RECEIVED"
+      },
+      {
+        "key": "pay_line2",
+        "label": "Bottom Line / Brand",
+        "default": "THANK YOU  •  ZEROX GFX"
+      }
+    ],
+    "logo_path": "assets/logo.jpg",
+    "logo_mode": "jpg"
+  },
+  {
+    "id": "07_payment_stamp",
+    "name": "Payment PAID Stamp",
+    "tag": "Payment • Hex Badge & Stamp",
+    "category": "payment",
+    "dimensions": "512x148",
+    "engine": "py_pack",
+    "target": "07_pay_stamp",
+    "preview": "previews/07_payment_stamp.webm",
+    "fields": [
+      {
+        "key": "pay_title",
+        "label": "Main Heading",
+        "default": "PAYMENT RECEIVED"
+      },
+      {
+        "key": "pay_line2",
+        "label": "Bottom Line / Brand",
+        "default": "THANK YOU  •  ZEROX GFX"
+      },
+      {
+        "key": "stamp_text",
+        "label": "Stamp Word",
+        "default": "PAID"
+      }
+    ],
+    "logo_path": "assets/logo.jpg",
+    "logo_mode": "jpg"
+  },
+  {
+    "id": "08_payment_verify",
+    "name": "Payment Verify Bar",
+    "tag": "Payment • Progress -> Verified",
+    "category": "payment",
+    "dimensions": "512x148",
+    "engine": "py_pack",
+    "target": "08_pay_verify",
+    "preview": "previews/08_payment_verify.webm",
+    "fields": [
+      {
+        "key": "verify_text",
+        "label": "Loading Text",
+        "default": "VERIFYING"
+      },
+      {
+        "key": "pay_title",
+        "label": "Verified Heading",
+        "default": "PAYMENT RECEIVED"
+      },
+      {
+        "key": "pay_line2",
+        "label": "Bottom Line / Brand",
+        "default": "THANK YOU  •  ZEROX GFX"
+      }
+    ],
+    "logo_path": "assets/logo.jpg",
+    "logo_mode": "jpg"
+  },
+  {
+    "id": "11_pay_mohit",
+    "name": "Gold Hex Payment Card",
+    "tag": "Payment • Red & Gold Hex",
+    "category": "payment",
+    "dimensions": "512x240",
+    "engine": "py_mohit",
+    "target": "sticker_new.webm",
+    "preview": "previews/11_pay_mohit.webm",
+    "fields": [
+      {
+        "key": "name",
+        "label": "Owner / Brand Name",
+        "default": "MOHIT"
+      },
+      {
+        "key": "line1",
+        "label": "Main Heading",
+        "default": "PAYMENT RECEIVED"
+      },
+      {
+        "key": "line2",
+        "label": "Subheading",
+        "default": "THANKS FOR TRUST"
+      },
+      {
+        "key": "dm",
+        "label": "DM Handle",
+        "default": "DM @MOHIT_OWNEER"
+      }
+    ],
+    "logo_path": "assets/photo.png",
+    "logo_mode": "png"
+  },
+  {
+    "id": "03_zerox_thunder",
+    "name": "Thunder Bolt Banner",
+    "tag": "Brand • Lightning & Ring",
+    "category": "brand",
+    "dimensions": "512x148",
+    "engine": "py_pack",
+    "target": "02_thunder",
+    "preview": "previews/03_zerox_thunder.webm",
+    "fields": [
+      {
+        "key": "title",
+        "label": "Brand Title",
+        "default": "ZEROX GFX"
+      },
+      {
+        "key": "line2",
+        "label": "DM / Subtitle",
+        "default": "DM  @ONExZEROXX"
+      }
+    ],
+    "logo_path": "assets/logo.jpg",
+    "logo_mode": "jpg"
+  },
+  {
+    "id": "04_zerox_liquid",
+    "name": "Liquid Capsule Banner",
+    "tag": "Brand • Wave Fill & Bubbles",
+    "category": "brand",
+    "dimensions": "512x148",
+    "engine": "py_pack",
+    "target": "03_liquid",
+    "preview": "previews/04_zerox_liquid.webm",
+    "fields": [
+      {
+        "key": "title",
+        "label": "Brand Title",
+        "default": "ZEROX GFX"
+      },
+      {
+        "key": "line2",
+        "label": "DM / Subtitle",
+        "default": "DM  @ONExZEROXX"
+      }
+    ],
+    "logo_path": "assets/logo.jpg",
+    "logo_mode": "jpg"
+  },
+  {
+    "id": "05_zerox_racer",
+    "name": "Turbo Racer Slant",
+    "tag": "Brand • Speed Lines & Spin",
+    "category": "brand",
+    "dimensions": "512x148",
+    "engine": "py_pack",
+    "target": "04_racer",
+    "preview": "previews/05_zerox_racer.webm",
+    "fields": [
+      {
+        "key": "title",
+        "label": "Brand Title",
+        "default": "ZEROX GFX"
+      },
+      {
+        "key": "line2",
+        "label": "DM / Subtitle",
+        "default": "DM  @ONExZEROXX"
+      }
+    ],
+    "logo_path": "assets/logo.jpg",
+    "logo_mode": "jpg"
+  },
+  {
+    "id": "02_zerox_gfx_coin",
+    "name": "3D Spinning Coin Bar",
+    "tag": "Brand • Gold Coin & Swoosh",
+    "category": "brand",
+    "dimensions": "512x148",
+    "engine": "py_coin_v2",
+    "target": "ZEROX_GFX.webm",
+    "preview": "previews/02_zerox_gfx_coin.webm",
+    "fields": [
+      {
+        "key": "title",
+        "label": "Brand Title",
+        "default": "ZEROX GFX"
+      },
+      {
+        "key": "dm_id",
+        "label": "DM Handle",
+        "default": "@ONExZEROXX"
+      }
+    ],
+    "logo_path": "assets/logo.jpg",
+    "logo_mode": "jpg"
+  },
+  {
+    "id": "01_zerox_gfx_tg",
+    "name": "Medallion Neon Wipe",
+    "tag": "Brand • Pink Ring & Letters",
+    "category": "brand",
+    "dimensions": "512x288",
+    "engine": "py_tg_v1",
+    "target": "sticker.webm",
+    "preview": "previews/01_zerox_gfx_tg.webm",
+    "fields": [
+      {
+        "key": "name1",
+        "label": "First Word (White)",
+        "default": "ZEROX"
+      },
+      {
+        "key": "name2",
+        "label": "Second Word (Purple)",
+        "default": "GFX"
+      },
+      {
+        "key": "dm",
+        "label": "DM Handle",
+        "default": "@ONExZEROXX"
+      }
+    ],
+    "logo_path": "logo.jpg",
+    "logo_mode": "jpg"
+  },
+  {
+    "id": "10_zerox_gfx_v2",
+    "name": "3D Plate Overlay v2",
+    "tag": "Brand • Warped Plate Card",
+    "category": "brand",
+    "dimensions": "512x288",
+    "engine": "py_cv_v2",
+    "target": "sticker.webm",
+    "preview": "previews/10_zerox_gfx_v2.webm",
+    "fields": [
+      {
+        "key": "name1",
+        "label": "First Word (White)",
+        "default": "ZEROX"
+      },
+      {
+        "key": "name2",
+        "label": "Second Word (Purple)",
+        "default": "GFX"
+      },
+      {
+        "key": "dm",
+        "label": "DM Handle",
+        "default": "@ONExZEROXX"
+      }
+    ],
+    "logo_path": "logo.jpg",
+    "logo_mode": "jpg"
+  },
+  {
+    "id": "bgmi_01",
+    "name": "BGMI Style 01 (Slim Bar)",
+    "tag": "Gaming / Store • Orange & Gold",
+    "category": "bgmi",
+    "dimensions": "512x148",
+    "engine": "node_bgmi",
+    "target": "zerox_01.webm",
+    "preview": "previews/bgmi_01.webm",
+    "fields": [
+      {
+        "key": "first",
+        "label": "First Word (Silver)",
+        "default": "ZEROX"
+      },
+      {
+        "key": "middle",
+        "label": "Middle Word (Silver)",
+        "default": "BGMI"
+      },
+      {
+        "key": "last",
+        "label": "Last Word (Orange Accent)",
+        "default": "STORE"
+      },
+      {
+        "key": "dm",
+        "label": "Tagline / DM",
+        "default": "BGMI ACCOUNTS"
+      }
+    ],
+    "logo_path": "assets/logo.jpg",
+    "logo_mode": "jpg"
+  },
+  {
+    "id": "bgmi_02",
+    "name": "BGMI Style 02 (Flip Bar)",
+    "tag": "Gaming / Store • Orange & Gold",
+    "category": "bgmi",
+    "dimensions": "512x148",
+    "engine": "node_bgmi",
+    "target": "zerox_02.webm",
+    "preview": "previews/bgmi_02.webm",
+    "fields": [
+      {
+        "key": "first",
+        "label": "First Word (Silver)",
+        "default": "ZEROX"
+      },
+      {
+        "key": "middle",
+        "label": "Middle Word (Silver)",
+        "default": "BGMI"
+      },
+      {
+        "key": "last",
+        "label": "Last Word (Orange Accent)",
+        "default": "STORE"
+      },
+      {
+        "key": "dm",
+        "label": "Tagline / DM",
+        "default": "BGMI ACCOUNTS"
+      }
+    ],
+    "logo_path": "assets/logo.jpg",
+    "logo_mode": "jpg"
+  },
+  {
+    "id": "bgmi_05",
+    "name": "BGMI Style 05 (Esport Banner)",
+    "tag": "Gaming / Store • Orange & Gold",
+    "category": "bgmi",
+    "dimensions": "512x288",
+    "engine": "node_bgmi",
+    "target": "zerox_05.webm",
+    "preview": "previews/bgmi_05.webm",
+    "fields": [
+      {
+        "key": "first",
+        "label": "First Word (Silver)",
+        "default": "ZEROX"
+      },
+      {
+        "key": "middle",
+        "label": "Middle Word (Silver)",
+        "default": "BGMI"
+      },
+      {
+        "key": "last",
+        "label": "Last Word (Orange Accent)",
+        "default": "STORE"
+      },
+      {
+        "key": "dm",
+        "label": "Tagline / DM",
+        "default": "BGMI ACCOUNTS"
+      }
+    ],
+    "logo_path": "assets/logo.jpg",
+    "logo_mode": "jpg"
+  },
+  {
+    "id": "bgmi_06",
+    "name": "BGMI Style 06 (Tall Crest)",
+    "tag": "Gaming / Store • Orange & Gold",
+    "category": "bgmi",
+    "dimensions": "512x360",
+    "engine": "node_bgmi",
+    "target": "zerox_06.webm",
+    "preview": "previews/bgmi_06.webm",
+    "fields": [
+      {
+        "key": "first",
+        "label": "First Word (Silver)",
+        "default": "ZEROX"
+      },
+      {
+        "key": "middle",
+        "label": "Middle Word (Silver)",
+        "default": "BGMI"
+      },
+      {
+        "key": "last",
+        "label": "Last Word (Orange Accent)",
+        "default": "STORE"
+      },
+      {
+        "key": "dm",
+        "label": "Tagline / DM",
+        "default": "BGMI ACCOUNTS"
+      }
+    ],
+    "logo_path": "assets/logo.jpg",
+    "logo_mode": "jpg"
+  },
+  {
+    "id": "bgmi_11",
+    "name": "BGMI Style 11 (Shield Wing)",
+    "tag": "Gaming / Store • Orange & Gold",
+    "category": "bgmi",
+    "dimensions": "512x265",
+    "engine": "node_bgmi",
+    "target": "zerox_11.webm",
+    "preview": "previews/bgmi_11.webm",
+    "fields": [
+      {
+        "key": "first",
+        "label": "First Word (Silver)",
+        "default": "ZEROX"
+      },
+      {
+        "key": "middle",
+        "label": "Middle Word (Silver)",
+        "default": "BGMI"
+      },
+      {
+        "key": "last",
+        "label": "Last Word (Orange Accent)",
+        "default": "STORE"
+      },
+      {
+        "key": "dm",
+        "label": "Tagline / DM",
+        "default": "BGMI ACCOUNTS"
+      }
+    ],
+    "logo_path": "assets/logo.jpg",
+    "logo_mode": "jpg"
+  },
+  {
+    "id": "bgmi_12",
+    "name": "BGMI Style 12 (Cyber Frame)",
+    "tag": "Gaming / Store • Orange & Gold",
+    "category": "bgmi",
+    "dimensions": "512x334",
+    "engine": "node_bgmi",
+    "target": "zerox_12.webm",
+    "preview": "previews/bgmi_12.webm",
+    "fields": [
+      {
+        "key": "first",
+        "label": "First Word (Silver)",
+        "default": "ZEROX"
+      },
+      {
+        "key": "middle",
+        "label": "Middle Word (Silver)",
+        "default": "BGMI"
+      },
+      {
+        "key": "last",
+        "label": "Last Word (Orange Accent)",
+        "default": "STORE"
+      },
+      {
+        "key": "dm",
+        "label": "Tagline / DM",
+        "default": "BGMI ACCOUNTS"
+      }
+    ],
+    "logo_path": "assets/logo.jpg",
+    "logo_mode": "jpg"
+  },
+  {
+    "id": "bgmi_13",
+    "name": "BGMI Style 13 (Flame Plate)",
+    "tag": "Gaming / Store • Orange & Gold",
+    "category": "bgmi",
+    "dimensions": "512x246",
+    "engine": "node_bgmi",
+    "target": "zerox_13.webm",
+    "preview": "previews/bgmi_13.webm",
+    "fields": [
+      {
+        "key": "first",
+        "label": "First Word (Silver)",
+        "default": "ZEROX"
+      },
+      {
+        "key": "middle",
+        "label": "Middle Word (Silver)",
+        "default": "BGMI"
+      },
+      {
+        "key": "last",
+        "label": "Last Word (Orange Accent)",
+        "default": "STORE"
+      },
+      {
+        "key": "dm",
+        "label": "Tagline / DM",
+        "default": "BGMI ACCOUNTS"
+      }
+    ],
+    "logo_path": "assets/logo.jpg",
+    "logo_mode": "jpg"
+  },
+  {
+    "id": "bgmi_18",
+    "name": "BGMI Style 18 (Apex Card)",
+    "tag": "Gaming / Store • Orange & Gold",
+    "category": "bgmi",
+    "dimensions": "512x300",
+    "engine": "node_bgmi",
+    "target": "zerox_18.webm",
+    "preview": "previews/bgmi_18.webm",
+    "fields": [
+      {
+        "key": "first",
+        "label": "First Word (Silver)",
+        "default": "ZEROX"
+      },
+      {
+        "key": "middle",
+        "label": "Middle Word (Silver)",
+        "default": "BGMI"
+      },
+      {
+        "key": "last",
+        "label": "Last Word (Orange Accent)",
+        "default": "STORE"
+      },
+      {
+        "key": "dm",
+        "label": "Tagline / DM",
+        "default": "BGMI ACCOUNTS"
+      }
+    ],
+    "logo_path": "assets/logo.jpg",
+    "logo_mode": "jpg"
+  }
+]

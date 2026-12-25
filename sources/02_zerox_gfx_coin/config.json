@@ -1,0 +1,286 @@
+{
+ "store_name": "ZEROX GFX",
+ "dm_id": "@ONExZEROXX",
+ "title": "ZEROX GFX",
+ "output": "ZEROX_GFX.webm",
+ "logo_file": "assets/logo.jpg",
+ "logo_crop": [
+  -22,
+  -22,
+  662,
+  662
+ ],
+ "fonts": {
+  "title": "fonts/Anton-Regular.ttf",
+  "line2": "fonts/Poppins-Bold.ttf"
+ },
+ "timing": {
+  "coin_rise": 0.55,
+  "coin_spin": 0.95,
+  "coin_move_start": 1.0,
+  "coin_move": 0.42,
+  "bar_start": 1.02,
+  "bar_open": 0.5,
+  "title_start": 1.35,
+  "title_open": 0.5,
+  "line2_start": 1.6,
+  "typing_start": 1.75,
+  "typing": 0.5,
+  "tick_flip_start": 1.95,
+  "tick_flip": 0.6,
+  "shine_start": 2.2,
+  "badge_start": 2.5,
+  "swoosh_start": 0.55,
+  "swoosh": 0.75
+ },
+ "colors": {
+  "gold_metal": [
+   [
+    0,
+    [
+     255,
+     255,
+     255
+    ]
+   ],
+   [
+    0.28,
+    [
+     232,
+     214,
+     255
+    ]
+   ],
+   [
+    0.5,
+    [
+     126,
+     48,
+     205
+    ]
+   ],
+   [
+    0.55,
+    [
+     245,
+     232,
+     255
+    ]
+   ],
+   [
+    0.82,
+    [
+     176,
+     92,
+     245
+    ]
+   ],
+   [
+    1,
+    [
+     72,
+     16,
+     130
+    ]
+   ]
+  ],
+  "bar_body": [
+   [
+    0,
+    [
+     88,
+     30,
+     150
+    ]
+   ],
+   [
+    0.18,
+    [
+     44,
+     10,
+     84
+    ]
+   ],
+   [
+    0.55,
+    [
+     14,
+     2,
+     30
+    ]
+   ],
+   [
+    0.85,
+    [
+     38,
+     8,
+     74
+    ]
+   ],
+   [
+    1,
+    [
+     100,
+     34,
+     170
+    ]
+   ]
+  ],
+  "coin_edge": [
+   [
+    0,
+    [
+     170,
+     80,
+     240
+    ]
+   ],
+   [
+    0.5,
+    [
+     82,
+     22,
+     140
+    ]
+   ],
+   [
+    1,
+    [
+     42,
+     6,
+     80
+    ]
+   ]
+  ],
+  "bevel_light": [
+   255,
+   250,
+   255
+  ],
+  "bevel_shadow": [
+   24,
+   0,
+   45
+  ],
+  "tick_dark": [
+   48,
+   4,
+   92
+  ],
+  "tick_bright": [
+   185,
+   80,
+   255
+  ],
+  "tick_shadow": [
+   34,
+   0,
+   66
+  ],
+  "bar_streak": [
+   208,
+   160,
+   255
+  ],
+  "bar_rim": [
+   205,
+   140,
+   255
+  ],
+  "coin_glow": [
+   165,
+   40,
+   255
+  ],
+  "title_shadow": [
+   30,
+   0,
+   56
+  ],
+  "title_outline": [
+   17,
+   0,
+   32
+  ],
+  "star_glow": [
+   190,
+   100,
+   255
+  ],
+  "swoosh_white": [
+   255,
+   250,
+   255
+  ],
+  "swoosh_gold": [
+   180,
+   70,
+   255
+  ],
+  "swoosh_glow": [
+   150,
+   20,
+   255
+  ],
+  "bar_glow": [
+   160,
+   35,
+   255
+  ],
+  "bar_flash": [
+   235,
+   215,
+   255
+  ],
+  "bar_flash_glow": [
+   215,
+   180,
+   255
+  ],
+  "title_glow": [
+   155,
+   30,
+   255
+  ],
+  "title_flare": [
+   248,
+   235,
+   255
+  ],
+  "title_flare_glow": [
+   175,
+   60,
+   255
+  ],
+  "chip_fill": [
+   14,
+   1,
+   28
+  ],
+  "chip_border": [
+   190,
+   90,
+   255
+  ],
+  "chip_text": [
+   255,
+   255,
+   255
+  ],
+  "particle_1": [
+   200,
+   140,
+   255
+  ],
+  "particle_2": [
+   255,
+   255,
+   255
+  ],
+  "particle_glow": [
+   165,
+   60,
+   255
+  ]
+ }
+}

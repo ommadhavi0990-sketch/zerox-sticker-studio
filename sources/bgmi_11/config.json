@@ -1,0 +1,24 @@
+{
+  "sticker": 11,
+  "name": {
+    "first": "ZEROX",
+    "middle": "BGMI",
+    "last": "STORE"
+  },
+  "dm": "BGMI ACCOUNTS",
+  "logo": "assets/logo.jpg",
+  "colors": {
+    "orange": "#FF7A00",
+    "deep_orange": "#E85400",
+    "gold": "#FFC233",
+    "silver": "#EDEDED",
+    "black": "#0B0806"
+  },
+  "timing_reference_only": {
+    "width": 512,
+    "height": 265,
+    "fps": 30,
+    "duration_sec": 2.85,
+    "keyframes": "logo 0-0.55; flip 0.65-1.10; DM 1.10-1.35; नाम 1.10-1.40"
+  }
+}

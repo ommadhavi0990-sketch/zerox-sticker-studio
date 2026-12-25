@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ZEROX Sticker Studio • Auto Generator</title>
+  <style>
+    :root {
+      --bg: #0b0914;
+      --card: #151126;
+      --card-2: #1d1736;
+      --border: rgba(185, 130, 255, 0.22);
+      --accent: #a855f7;
+      --accent-2: #22c55e;
+      --gold: #f59e0b;
+      --text: #f8fafc;
+      --muted: #a1a1aa;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(circle at top, #1b1038 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 16px; }
+    header {
+      display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
+      padding: 14px 16px; background: rgba(21,17,38,0.88); backdrop-filter: blur(12px);
+      border: 1px solid var(--border); border-radius: 16px; margin-bottom: 16px;
+      position: sticky; top: 10px; z-index: 20;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-badge {
+      width: 38px; height: 38px; border-radius: 11px;
+      background: linear-gradient(135deg, #a855f7, #ec4899);
+      display: grid; place-items: center; font-weight: 800; font-size: 18px;
+    }
+    .brand h1 { font-size: 17px; margin: 0; }
+    .brand p { font-size: 12px; margin: 2px 0 0; color: var(--muted); }
+    .btn {
+      border: 0; border-radius: 10px; padding: 9px 14px; font-weight: 600;
+      cursor: pointer; font-size: 13px; display: inline-flex; align-items: center; gap: 6px;
+      transition: transform .12s ease, opacity .15s ease;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary { background: linear-gradient(135deg, #9333ea, #db2777); color: #fff; }
+    .btn-green { background: linear-gradient(135deg, #16a34a, #10b981); color: #fff; }
+    .btn-ghost { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
+    .pill {
+      padding: 6px 11px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      border: 1px solid var(--border); background: var(--card-2); cursor: pointer;
+    }
+    .pill.ok { border-color: rgba(34,197,94,0.45); color: #86efac; background: rgba(22,163,74,0.16); }
+    .pill.warn { border-color: rgba(245,158,11,0.45); color: #fcd34d; background: rgba(245,158,11,0.14); }
+
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tab {
+      background: var(--card); color: var(--muted); border: 1px solid var(--border);
+      padding: 8px 13px; border-radius: 999px; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .tab.active { background: var(--accent); color: #fff; border-color: transparent; }
+    .search {
+      background: var(--card); color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 9px 12px; font-size: 13px; min-width: 210px; flex: 1; max-width: 300px;
+    }
+
+    .grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(245px, 1fr)); gap: 14px;
+    }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      overflow: hidden; cursor: pointer; transition: border-color .15s, transform .15s;
+      display: flex; flex-direction: column;
+    }
+    .card:hover { transform: translateY(-2px); border-color: rgba(168,85,247,0.6); }
+    .card.selected { border: 2px solid #c084fc; box-shadow: 0 0 0 3px rgba(168,85,247,0.2); }
+    .preview-box {
+      height: 132px; display: grid; place-items: center; padding: 10px;
+      background-image: linear-gradient(45deg, #17132b 25%, transparent 25%),
+        linear-gradient(-45deg, #17132b 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #17132b 75%),
+        linear-gradient(-45deg, transparent 75%, #17132b 75%);
+      background-size: 18px 18px;
+      background-position: 0 0, 0 9px, 9px -9px, -9px 0;
+      background-color: #100d1f;
+      position: relative;
+    }
+    .preview-box video { max-width: 100%; max-height: 112px; object-fit: contain; pointer-events: none; }
+    .dim-badge {
+      position: absolute; top: 8px; right: 8px; font-size: 10px; font-weight: 700;
+      background: rgba(0,0,0,0.65); color: #e2e8f0; padding: 3px 7px; border-radius: 6px;
+    }
+    .card-body { padding: 11px 13px; display: flex; flex-direction: column; gap: 4px; }
+    .card-title { font-weight: 700; font-size: 14px; }
+    .card-tag { font-size: 12px; color: var(--muted); }
+
+    .editor {
+      margin-top: 22px; background: var(--card); border: 1px solid var(--border);
+      border-radius: 18px; padding: 18px; display: grid; grid-template-columns: 1fr 1.15fr; gap: 20px;
+    }
+    @media (max-width: 800px) { .editor { grid-template-columns: 1fr; } }
+    .panel-title { font-size: 15px; font-weight: 700; margin: 0 0 12px; display: flex; align-items: center; gap: 8px; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
+    .field input {
+      width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--text); font-size: 14px;
+    }
+    .upload-box {
+      border: 1.5px dashed rgba(168,85,247,0.5); border-radius: 14px; padding: 14px;
+      background: rgba(168,85,247,0.06); display: flex; flex-wrap: wrap; gap: 14px; align-items: center;
+    }
+    .logo-previews { display: flex; gap: 10px; align-items: center; }
+    .logo-circle { width: 58px; height: 58px; border-radius: 50%; object-fit: cover; border: 2px solid #c084fc; background: #0b0806; }
+    .logo-square { width: 58px; height: 58px; border-radius: 10px; object-fit: cover; border: 1px solid var(--border); background: #0b0806; }
+
+    .status-card {
+      margin-top: 14px; padding: 14px; border-radius: 14px; background: var(--card-2);
+      border: 1px solid var(--border); display: none; flex-direction: column; gap: 10px;
+    }
+    .status-card.show { display: flex; }
+    .progress-bar { height: 7px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden; }
+    .progress-fill { height: 100%; width: 15%; background: linear-gradient(90deg, #a855f7, #22c55e); transition: width .35s ease; }
+
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.72); backdrop-filter: blur(5px);
+      display: none; place-items: center; z-index: 50; padding: 16px;
+    }
+    .modal-bg.show { display: grid; }
+    .modal {
+      width: 100%; max-width: 440px; background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 18px;
+    }
+    .note { font-size: 12px; color: var(--muted); line-height: 1.5; }
+    .result-video { width: 100%; max-height: 180px; border-radius: 12px; background: #0b0806; padding: 8px; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="brand-badge">Z</div>
+      <div>
+        <h1>ZEROX Sticker Studio</h1>
+        <p>प्रीव्यू देखें • नाम और फोटो डालें • तुरंत .webm स्टीकर पाएं</p>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+      <button id="tokenStatusBtn" class="pill warn" onclick="openTokenModal()">🔑 GitHub Connect</button>
+    </div>
+  </header>
+
+  <div class="controls">
+    <div class="tabs" id="tabs">
+      <button class="tab active" data-cat="all">All (<span id="cnt-all">0</span>)</button>
+      <button class="tab" data-cat="payment">Payment (<span id="cnt-payment">0</span>)</button>
+      <button class="tab" data-cat="brand">Brand / GFX (<span id="cnt-brand">0</span>)</button>
+      <button class="tab" data-cat="bgmi">BGMI / Store (<span id="cnt-bgmi">0</span>)</button>
+    </div>
+    <input id="searchBox" class="search" type="search" placeholder="Search sticker design..." />
+  </div>
+
+  <div class="grid" id="gallery"></div>
+
+  <section class="editor" id="editorSection">
+    <div>
+      <h2 class="panel-title">🎨 1. Selected Sticker Preview</h2>
+      <div class="preview-box" style="height:185px;border-radius:14px;border:1px solid var(--border);">
+        <video id="selectedVideo" autoplay loop muted playsinline></video>
+        <span id="selectedDims" class="dim-badge"></span>
+      </div>
+      <div style="margin-top:10px;">
+        <div id="selectedName" style="font-weight:700;font-size:16px;"></div>
+        <div id="selectedTag" class="note"></div>
+      </div>
+
+      <div id="statusCard" class="status-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong id="statusTitle" style="font-size:13px;">Starting...</strong>
+          <a id="runLink" href="#" target="_blank" style="font-size:12px;color:#c084fc;display:none;">View Run ↗</a>
+        </div>
+        <div class="progress-bar"><div id="progressFill" class="progress-fill"></div></div>
+        <div id="statusSub" class="note"></div>
+        <div id="resultBox" style="display:none;flex-direction:column;gap:10px;">
+          <video id="resultVideo" class="result-video" autoplay loop muted playsinline controls></video>
+          <a id="downloadBtn" class="btn btn-green" style="justify-content:center;text-decoration:none;">⬇ Download .webm Sticker</a>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <h2 class="panel-title">✏️ 2. Name & Auto-Crop Logo</h2>
+      <div id="fieldsContainer"></div>
+
+      <div class="field">
+        <label>Logo / Photo (कोई भी साइज या फॉर्मेट अपलोड करें — अपने आप सेट हो जाएगा)</label>
+        <div class="upload-box">
+          <div class="logo-previews" id="logoPreviewWrap" style="display:none;">
+            <img id="logoCirclePrev" class="logo-circle" alt="circle" />
+            <img id="logoSquarePrev" class="logo-square" alt="square" />
+          </div>
+          <div style="flex:1;min-width:180px;">
+            <input id="logoInput" type="file" accept="image/*" style="display:none;" />
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-ghost" onclick="document.getElementById('logoInput').click()">📷 Upload Logo / Photo</button>
+              <button type="button" id="fitToggleBtn" class="btn btn-ghost" onclick="toggleFit()">Crop: Fill Square</button>
+              <button type="button" id="clearLogoBtn" class="btn btn-ghost" style="display:none;" onclick="clearLogo()">✕ Default</button>
+            </div>
+            <div id="logoInfo" class="note" style="margin-top:6px;">Optional — अपलोड न करने पर डिफ़ॉल्ट लोगो रहेगा।</div>
+          </div>
+        </div>
+      </div>
+
+      <button id="generateBtn" class="btn btn-primary" style="width:100%;justify-content:center;padding:12px;font-size:15px;" onclick="startGenerate()">
+        ⚡ Generate Sticker (.webm)
+      </button>
+    </div>
+  </section>
+</div>
+
+<div class="modal-bg" id="tokenModal">
+  <div class="modal">
+    <h3 style="margin:0 0 8px;">🔑 GitHub Automation Connect</h3>
+    <p class="note">
+      स्टीकर रेंडर करने के लिए GitHub Token केवल आपके ब्राउज़र (localStorage) में सेव होगा—पब्लिक कोड में कभी नहीं जाएगा।
+    </p>
+    <div class="field">
+      <label>Repository (owner/repo)</label>
+      <input id="repoInput" type="text" placeholder="ommadhavi0990-sketch/zerox-sticker-studio" />
+    </div>
+    <div class="field">
+      <label>GitHub Token (PAT with repo / actions:write)</label>
+      <input id="tokenInput" type="password" placeholder="ghp_... या github_pat_..." />
+    </div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;">
+      <button class="btn btn-ghost" onclick="closeTokenModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveTokenSettings()">Save & Connect</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const DEFAULT_REPO = detectRepo();
+let catalog = [];
+let activeCat = "all";
+let selected = null;
+let rawImageFile = null;
+let processedLogoB64 = "";
+let logoFit = "cover";
+
+function detectRepo() {
+  const host = location.hostname;
+  const parts = location.pathname.split("/").filter(Boolean);
+  if (host.endsWith(".github.io") && parts.length >= 1) {
+    return `${host.replace(".github.io", "")}/${parts[0]}`;
+  }
+  return "ommadhavi0990-sketch/zerox-sticker-studio";
+}
+
+function getRepo() {
+  return localStorage.getItem("zss_repo") || DEFAULT_REPO;
+}
+function getToken() {
+  return localStorage.getItem("zss_token") || "";
+}
+
+function checkHashToken() {
+  if (location.hash && location.hash.includes("token=")) {
+    const params = new URLSearchParams(location.hash.slice(1));
+    const tok = params.get("token");
+    const rep = params.get("repo");
+    if (tok) localStorage.setItem("zss_token", tok.trim());
+    if (rep) localStorage.setItem("zss_repo", rep.trim());
+    history.replaceState(null, "", location.pathname + location.search);
+  }
+  updateTokenPill();
+}
+
+function updateTokenPill() {
+  const btn = document.getElementById("tokenStatusBtn");
+  if (getToken()) {
+    btn.className = "pill ok";
+    btn.textContent = "✓ GitHub Connected";
+  } else {
+    btn.className = "pill warn";
+    btn.textContent = "🔑 GitHub Connect";
+  }
+}
+
+function openTokenModal() {
+  document.getElementById("repoInput").value = getRepo();
+  document.getElementById("tokenInput").value = getToken();
+  document.getElementById("tokenModal").classList.add("show");
+}
+function closeTokenModal() {
+  document.getElementById("tokenModal").classList.remove("show");
+}
+function saveTokenSettings() {
+  const r = document.getElementById("repoInput").value.trim();
+  const t = document.getElementById("tokenInput").value.trim();
+  if (r) localStorage.setItem("zss_repo", r);
+  if (t) localStorage.setItem("zss_token", t);
+  else localStorage.removeItem("zss_token");
+  updateTokenPill();
+  closeTokenModal();
+}
+
+async function init() {
+  checkHashToken();
+  const res = await fetch("catalog.json");
+  catalog = await res.json();
+  document.getElementById("cnt-all").textContent = catalog.length;
+  document.getElementById("cnt-payment").textContent = catalog.filter(x => x.category === "payment").length;
+  document.getElementById("cnt-brand").textContent = catalog.filter(x => x.category === "brand").length;
+  document.getElementById("cnt-bgmi").textContent = catalog.filter(x => x.category === "bgmi").length;
+
+  document.querySelectorAll(".tab").forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      activeCat = btn.dataset.cat;
+      renderGallery();
+    };
+  });
+  document.getElementById("searchBox").oninput = renderGallery;
+  document.getElementById("logoInput").onchange = e => {
+    if (e.target.files && e.target.files[0]) {
+      rawImageFile = e.target.files[0];
+      processLogoClient();
+    }
+  };
+
+  renderGallery();
+  if (catalog.length) selectSticker(catalog[0].id, false);
+}
+
+function renderGallery() {
+  const q = document.getElementById("searchBox").value.trim().toLowerCase();
+  const items = catalog.filter(x => {
+    const catOk = activeCat === "all" || x.category === activeCat;
+    const qOk = !q || x.name.toLowerCase().includes(q) || x.tag.toLowerCase().includes(q) || x.id.toLowerCase().includes(q);
+    return catOk && qOk;
+  });
+  const el = document.getElementById("gallery");
+  el.innerHTML = "";
+  for (const item of items) {
+    const card = document.createElement("div");
+    card.className = "card" + (selected && selected.id === item.id ? " selected" : "");
+    card.onclick = () => selectSticker(item.id, true);
+    card.innerHTML = `
+      <div class="preview-box">
+        <video src="${item.preview}" autoplay loop muted playsinline></video>
+        <span class="dim-badge">${item.dimensions}</span>
+      </div>
+      <div class="card-body">
+        <div class="card-title">${item.name}</div>
+        <div class="card-tag">${item.tag}</div>
+      </div>
+    `;
+    el.appendChild(card);
+  }
+}
+
+function selectSticker(id, scroll = true) {
+  selected = catalog.find(x => x.id === id);
+  if (!selected) return;
+  renderGallery();
+  const v = document.getElementById("selectedVideo");
+  v.src = selected.preview;
+  document.getElementById("selectedDims").textContent = selected.dimensions;
+  document.getElementById("selectedName").textContent = selected.name;
+  document.getElementById("selectedTag").textContent = selected.tag;
+
+  const fc = document.getElementById("fieldsContainer");
+  fc.innerHTML = "";
+  for (const f of selected.fields) {
+    const div = document.createElement("div");
+    div.className = "field";
+    div.innerHTML = `<label>${f.label}</label><input type="text" data-key="${f.key}" value="${escapeHtml(f.default)}" />`;
+    fc.appendChild(div);
+  }
+  if (rawImageFile) processLogoClient();
+  if (scroll) document.getElementById("editorSection").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
+}
+
+function toggleFit() {
+  logoFit = logoFit === "cover" ? "contain" : "cover";
+  document.getElementById("fitToggleBtn").textContent = logoFit === "cover" ? "Crop: Fill Square" : "Crop: Fit Inside";
+  if (rawImageFile) processLogoClient();
+}
+
+function clearLogo() {
+  rawImageFile = null;
+  processedLogoB64 = "";
+  document.getElementById("logoInput").value = "";
+  document.getElementById("logoPreviewWrap").style.display = "none";
+  document.getElementById("clearLogoBtn").style.display = "none";
+  document.getElementById("logoInfo").textContent = "Optional — अपलोड न करने पर डिफ़ॉल्ट लोगो रहेगा।";
+}
+
+async function processLogoClient() {
+  if (!rawImageFile) return;
+  const img = await createImageBitmap(rawImageFile);
+  const preferPng = selected && selected.logo_mode === "png";
+  let dataUrl = "";
+
+  for (const dim of [512, 384, 288, 224]) {
+    const c = document.createElement("canvas");
+    c.width = dim; c.height = dim;
+    const ctx = c.getContext("2d");
+    if (!preferPng) {
+      ctx.fillStyle = "#0b0806";
+      ctx.fillRect(0, 0, dim, dim);
+    }
+    const scale = logoFit === "cover"
+      ? Math.max(dim / img.width, dim / img.height)
+      : Math.min(dim / img.width, dim / img.height);
+    const w = img.width * scale, h = img.height * scale;
+    ctx.drawImage(img, (dim - w) / 2, (dim - h) / 2, w, h);
+
+    if (preferPng) {
+      const pngUrl = c.toDataURL("image/png");
+      if (pngUrl.length <= 54000) { dataUrl = pngUrl; break; }
+    }
+    const jpgUrl = c.toDataURL("image/jpeg", 0.9);
+    if (jpgUrl.length <= 54000 || dim === 224) { dataUrl = jpgUrl; break; }
+  }
+
+  processedLogoB64 = dataUrl;
+  document.getElementById("logoCirclePrev").src = dataUrl;
+  document.getElementById("logoSquarePrev").src = dataUrl;
+  document.getElementById("logoPreviewWrap").style.display = "flex";
+  document.getElementById("clearLogoBtn").style.display = "inline-flex";
+  const kb = Math.round((dataUrl.length * 0.75) / 1024);
+  document.getElementById("logoInfo").textContent = `Auto-set ready (${kb} KB) — ${logoFit === "cover" ? "Center cropped square" : "Full logo fit"}`;
+}
+
+async function ghFetch(path, opts = {}) {
+  const token = getToken();
+  const headers = Object.assign({
+    "Accept": "application/vnd.github+json",
+    "Authorization": `Bearer ${token}`,
+    "X-GitHub-Api-Version": "2022-11-28"
+  }, opts.headers || {});
+  const res = await fetch(`https://api.github.com${path}`, Object.assign({}, opts, { headers }));
+  return res;
+}
+
+function setStatus(title, sub, pct, runUrl = "") {
+  const card = document.getElementById("statusCard");
+  card.classList.add("show");
+  document.getElementById("statusTitle").textContent = title;
+  document.getElementById("statusSub").textContent = sub;
+  document.getElementById("progressFill").style.width = pct + "%";
+  const link = document.getElementById("runLink");
+  if (runUrl) { link.href = runUrl; link.style.display = "inline"; }
+  else { link.style.display = "none"; }
+}
+
+async function startGenerate() {
+  if (!selected) return;
+  if (!getToken()) { openTokenModal(); return; }
+
+  const params = {};
+  document.querySelectorAll("#fieldsContainer input").forEach(inp => {
+    params[inp.dataset.key] = inp.value;
+  });
+
+  const jobId = Math.random().toString(36).slice(2, 10);
+  const repo = getRepo();
+  const btn = document.getElementById("generateBtn");
+  btn.disabled = true;
+  document.getElementById("resultBox").style.display = "none";
+  setStatus("🚀 Triggering GitHub Actions...", `Job ${jobId} — ${selected.name}`, 12);
+
+  try {
+    const disp = await ghFetch(`/repos/${repo}/actions/workflows/generate.yml/dispatches`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        ref: "main",
+        inputs: {
+          job_id: jobId,
+          source_id: selected.id,
+          params_json: JSON.stringify(params),
+          logo_b64: processedLogoB64 || "",
+          logo_fit: logoFit
+        }
+      })
+    });
+    if (!disp.ok) {
+      const txt = await disp.text();
+      throw new Error(`Dispatch failed (${disp.status}): ${txt}`);
+    }
+
+    setStatus("⏳ Waiting for GitHub runner...", "आमतौर पर 25–45 सेकंड लगते हैं (BGMI में ~60s)", 28);
+    let run = null;
+    for (let i = 0; i < 60; i++) {
+      await new Promise(r => setTimeout(r, 3000));
+      const rRes = await ghFetch(`/repos/${repo}/actions/workflows/generate.yml/runs?per_page=15`);
+      const rData = await rRes.json();
+      run = (rData.workflow_runs || []).find(w => (w.name || "").includes(`[${jobId}]`));
+      if (run) {
+        if (run.status === "queued") setStatus("⏳ Queued on GitHub...", `Run #${run.run_number}`, 35, run.html_url);
+        else if (run.status === "in_progress") setStatus("⚙️ Rendering your .webm sticker...", `Run #${run.run_number}`, Math.min(82, 42 + i * 2), run.html_url);
+        else if (run.status === "completed") break;
+      }
+    }
+
+    if (!run || run.status !== "completed") throw new Error("Render timed out — check Actions run link.");
+    if (run.conclusion !== "success") throw new Error(`Render failed (${run.conclusion}) — open View Run for details.`);
+
+    setStatus("📦 Downloading generated .webm...", "Unzipping artifact in browser...", 90, run.html_url);
+    const artRes = await ghFetch(`/repos/${repo}/actions/runs/${run.id}/artifacts`);
+    const artData = await artRes.json();
+    const art = (artData.artifacts || []).find(a => a.name === `sticker-${jobId}`) || (artData.artifacts || [])[0];
+    if (!art) throw new Error("Output artifact not found.");
+
+    const zipRes = await ghFetch(`/repos/${repo}/actions/artifacts/${art.id}/zip`);
+    if (!zipRes.ok) throw new Error(`Artifact download failed (${zipRes.status})`);
+    const zipBuf = await zipRes.arrayBuffer();
+    const webmBlob = await extractWebmFromZip(zipBuf);
+    const url = URL.createObjectURL(webmBlob);
+
+    setStatus("✅ Sticker Ready!", `${Math.round(webmBlob.size / 1024)} KB • Ready for Telegram`, 100, run.html_url);
+    const rv = document.getElementById("resultVideo");
+    rv.src = url;
+    const dl = document.getElementById("downloadBtn");
+    dl.href = url;
+    dl.download = `${selected.id}_${jobId}.webm`;
+    document.getElementById("resultBox").style.display = "flex";
+  } catch (err) {
+    setStatus("❌ Error", err.message, 100);
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function extractWebmFromZip(arrayBuffer) {
+  const view = new DataView(arrayBuffer);
+  const bytes = new Uint8Array(arrayBuffer);
+  // Find End of Central Directory (0x06054b50)
+  let eocd = -1;
+  for (let i = bytes.length - 22; i >= Math.max(0, bytes.length - 65557); i--) {
+    if (view.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+  }
+  if (eocd < 0) throw new Error("Invalid zip artifact");
+  const cdOffset = view.getUint32(eocd + 16, true);
+  const entries = view.getUint16(eocd + 10, true);
+  let ptr = cdOffset;
+  const dec = new TextDecoder();
+  for (let i = 0; i < entries; i++) {
+    if (view.getUint32(ptr, true) !== 0x02014b50) break;
+    const method = view.getUint16(ptr + 10, true);
+    const compSize = view.getUint32(ptr + 20, true);
+    const fnLen = view.getUint16(ptr + 28, true);
+    const exLen = view.getUint16(ptr + 30, true);
+    const cmLen = view.getUint16(ptr + 32, true);
+    const localOff = view.getUint32(ptr + 42, true);
+    const fname = dec.decode(bytes.slice(ptr + 46, ptr + 46 + fnLen));
+    ptr += 46 + fnLen + exLen + cmLen;
+    if (fname.endsWith(".webm")) {
+      const lFn = view.getUint16(localOff + 26, true);
+      const lEx = view.getUint16(localOff + 28, true);
+      const dataStart = localOff + 30 + lFn + lEx;
+      const compSlice = bytes.slice(dataStart, dataStart + compSize);
+      if (method === 0) return new Blob([compSlice], { type: "video/webm" });
+      if (method === 8) {
+        const ds = new DecompressionStream("deflate-raw");
+        const writer = ds.writable.getWriter();
+        writer.write(compSlice);
+        writer.close();
+        const outBuf = await new Response(ds.readable).arrayBuffer();
+        return new Blob([outBuf], { type: "video/webm" });
+      }
+      throw new Error("Unsupported zip method: " + method);
+    }
+  }
+  throw new Error("No .webm found in artifact zip");
+}
+
+init();
+</script>
+</body>
+</html>
