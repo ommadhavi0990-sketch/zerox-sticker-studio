@@ -80,6 +80,10 @@ def patch_config(work_dir: str, meta: dict, params: dict, has_custom_logo: bool)
         cfg["name"] = name_obj
         if "dm" in params and str(params["dm"]).strip():
             cfg["dm"] = str(params["dm"]).strip()
+    elif eng == "pro_3d":
+        for k in ("title", "subtitle", "badge", "step1", "step2", "step3"):
+            if k in params and str(params[k]).strip():
+                cfg[k] = str(params[k]).strip()
 
     with open(cfg_path, "w", encoding="utf-8") as f:
         json.dump(cfg, f, indent=2, ensure_ascii=False)
@@ -108,6 +112,15 @@ def render_source(work_dir: str, meta: dict, cfg: dict) -> str:
             env["NODE_PATH"] = nm + (os.pathsep + env["NODE_PATH"] if "NODE_PATH" in env else "")
         subprocess.run(["node", "build.js"], cwd=work_dir, env=env, check=True)
         return os.path.join(work_dir, "out3", meta["target"])
+    elif eng == "pro_3d":
+        env = os.environ.copy()
+        nm = os.path.join(REPO_ROOT, "node_modules")
+        if os.path.isdir(nm):
+            env["NODE_PATH"] = nm + (os.pathsep + env["NODE_PATH"] if "NODE_PATH" in env else "")
+        out_webm = os.path.join(work_dir, f"{meta['id']}.webm")
+        cfg_file = os.path.join(work_dir, "config.json")
+        subprocess.run(["node", "render_pro.js", meta["id"], cfg_file, out_webm], cwd=work_dir, env=env, check=True)
+        return out_webm
     raise ValueError(f"Unknown engine: {eng}")
 
 
@@ -185,10 +198,16 @@ def main():
     meta = catalog[args.source]
     params = json.loads(args.params_json or "{}")
 
-    src_dir = os.path.join(REPO_ROOT, "sources", args.source)
+    src_dir = os.path.join(REPO_ROOT, "sources", "pro_engine" if meta["engine"] == "pro_3d" else args.source)
     with tempfile.TemporaryDirectory() as tmp:
         work_dir = os.path.join(tmp, args.source)
         shutil.copytree(src_dir, work_dir)
+        cfg_file = os.path.join(work_dir, "config.json")
+        if meta["engine"] == "pro_3d" and not os.path.exists(cfg_file):
+            defaults = {f["key"]: f["default"] for f in meta.get("fields", [])}
+            defaults["logo_file"] = meta["logo_path"]
+            with open(cfg_file, "w", encoding="utf-8") as f:
+                json.dump(defaults, f, indent=2, ensure_ascii=False)
 
         logo_bytes = None
         if args.logo_file and os.path.isfile(args.logo_file):

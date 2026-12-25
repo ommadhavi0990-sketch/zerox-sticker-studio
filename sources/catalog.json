@@ -1,5 +1,174 @@
 [
   {
+    "id": "pro_cyber_glitch",
+    "name": "Cyber Reactor & RGB Glitch",
+    "tag": "Exclusive 3D • Arc Rings & Glitch",
+    "category": "exclusive",
+    "dimensions": "512x380",
+    "engine": "pro_3d",
+    "target": "pro_cyber_glitch.webm",
+    "preview": "previews/pro_cyber_glitch.webm",
+    "fields": [
+      {
+        "key": "title",
+        "label": "Brand Name",
+        "default": "Featurestic Leaks"
+      },
+      {
+        "key": "subtitle",
+        "label": "Handle / DM",
+        "default": "@FeaturesticLeaks"
+      }
+    ],
+    "logo_path": "assets/logo.jpg",
+    "logo_mode": "jpg"
+  },
+  {
+    "id": "pro_holo_card",
+    "name": "3D Holographic VIP Pass",
+    "tag": "Exclusive 3D • Floating Glass & Rainbow",
+    "category": "exclusive",
+    "dimensions": "512x340",
+    "engine": "pro_3d",
+    "target": "pro_holo_card.webm",
+    "preview": "previews/pro_holo_card.webm",
+    "fields": [
+      {
+        "key": "title",
+        "label": "Brand Name",
+        "default": "Featurestic Leaks"
+      },
+      {
+        "key": "subtitle",
+        "label": "Handle / DM",
+        "default": "@FeaturesticLeaks"
+      },
+      {
+        "key": "badge",
+        "label": "Top Badge",
+        "default": "OFFICIAL"
+      }
+    ],
+    "logo_path": "assets/logo.jpg",
+    "logo_mode": "jpg"
+  },
+  {
+    "id": "pro_fire_shield",
+    "name": "Inferno Ember Shield",
+    "tag": "Exclusive 3D • Fire Sparks & Crest",
+    "category": "exclusive",
+    "dimensions": "512x400",
+    "engine": "pro_3d",
+    "target": "pro_fire_shield.webm",
+    "preview": "previews/pro_fire_shield.webm",
+    "fields": [
+      {
+        "key": "title",
+        "label": "Store / Brand Name",
+        "default": "Featurestic Leaks"
+      },
+      {
+        "key": "subtitle",
+        "label": "Tagline / DM",
+        "default": "@FeaturesticLeaks"
+      }
+    ],
+    "logo_path": "assets/logo.jpg",
+    "logo_mode": "jpg"
+  },
+  {
+    "id": "pro_legit_vouch",
+    "name": "Plasma Wings & Crown Vouch",
+    "tag": "Exclusive 3D • Esports Wings & Crown",
+    "category": "exclusive",
+    "dimensions": "512x400",
+    "engine": "pro_3d",
+    "target": "pro_legit_vouch.webm",
+    "preview": "previews/pro_legit_vouch.webm",
+    "fields": [
+      {
+        "key": "title",
+        "label": "Main Heading",
+        "default": "Featurestic Leaks"
+      },
+      {
+        "key": "subtitle",
+        "label": "Handle / Vouch",
+        "default": "100% LEGIT • @FeaturesticLeaks"
+      }
+    ],
+    "logo_path": "assets/logo.jpg",
+    "logo_mode": "jpg"
+  },
+  {
+    "id": "pro_upi_ripple",
+    "name": "Emerald Payment Vortex",
+    "tag": "Exclusive 3D • Shockwave & Flip Tick",
+    "category": "exclusive",
+    "dimensions": "512x360",
+    "engine": "pro_3d",
+    "target": "pro_upi_ripple.webm",
+    "preview": "previews/pro_upi_ripple.webm",
+    "fields": [
+      {
+        "key": "title",
+        "label": "Payment Heading",
+        "default": "PAYMENT RECEIVED"
+      },
+      {
+        "key": "subtitle",
+        "label": "Brand / Thank You",
+        "default": "Featurestic Leaks • @FeaturesticLeaks"
+      },
+      {
+        "key": "badge",
+        "label": "Corner Badge",
+        "default": "₹ PAID"
+      }
+    ],
+    "logo_path": "assets/logo.jpg",
+    "logo_mode": "jpg"
+  },
+  {
+    "id": "pro_order_tracker",
+    "name": "3-Step Live Order Pod",
+    "tag": "Exclusive 3D • Progress & Confetti",
+    "category": "exclusive",
+    "dimensions": "512x350",
+    "engine": "pro_3d",
+    "target": "pro_order_tracker.webm",
+    "preview": "previews/pro_order_tracker.webm",
+    "fields": [
+      {
+        "key": "title",
+        "label": "Status Title",
+        "default": "ORDER DELIVERED"
+      },
+      {
+        "key": "subtitle",
+        "label": "Brand / Handle",
+        "default": "Featurestic Leaks • @FeaturesticLeaks"
+      },
+      {
+        "key": "step1",
+        "label": "Step 1",
+        "default": "PAID"
+      },
+      {
+        "key": "step2",
+        "label": "Step 2",
+        "default": "MAKING"
+      },
+      {
+        "key": "step3",
+        "label": "Step 3",
+        "default": "DONE"
+      }
+    ],
+    "logo_path": "assets/logo.jpg",
+    "logo_mode": "jpg"
+  },
+  {
     "id": "09_payment_cash",
     "name": "Payment Cash Flow",
     "tag": "Payment • Flying Cash & Flip",

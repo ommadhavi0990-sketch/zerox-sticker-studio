@@ -281,6 +281,7 @@
   <div class="controls">
     <div class="tabs" id="tabs">
       <button class="tab active" type="button" data-cat="all">All (<span id="cnt-all">0</span>)</button>
+      <button class="tab" type="button" data-cat="exclusive">Exclusive 3D (<span id="cnt-exclusive">0</span>)</button>
       <button class="tab" type="button" data-cat="payment">Payment (<span id="cnt-payment">0</span>)</button>
       <button class="tab" type="button" data-cat="brand">Brand / GFX (<span id="cnt-brand">0</span>)</button>
       <button class="tab" type="button" data-cat="bgmi">BGMI / Store (<span id="cnt-bgmi">0</span>)</button>
@@ -612,6 +613,7 @@ async function init() {
   const res = await fetch("catalog.json");
   catalog = await res.json();
   document.getElementById("cnt-all").textContent = catalog.length;
+  document.getElementById("cnt-exclusive").textContent = catalog.filter(x => x.category === "exclusive").length;
   document.getElementById("cnt-payment").textContent = catalog.filter(x => x.category === "payment").length;
   document.getElementById("cnt-brand").textContent = catalog.filter(x => x.category === "brand").length;
   document.getElementById("cnt-bgmi").textContent = catalog.filter(x => x.category === "bgmi").length;
@@ -880,7 +882,7 @@ async function startGenerate() {
   btn.disabled = true;
   document.getElementById("resultBox").style.display = "none";
   resetLogs();
-  startCountdown(selected.id.startsWith("bgmi_") ? 65 : 38);
+  startCountdown((selected.id.startsWith("bgmi_") || selected.id.startsWith("pro_")) ? 65 : 38);
   setStatus(ICONS.spinner, "Triggering GitHub Actions...", `Job ${jobId} — ${selected.name}`, 12);
   appendLog(`Dispatching ${selected.id} (job=${jobId}) to ${repo}`);
 
