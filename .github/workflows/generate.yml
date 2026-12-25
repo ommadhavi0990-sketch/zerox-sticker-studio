@@ -125,4 +125,3 @@ jobs:
           name: sticker-${{ inputs.job_id }}
           path: out/*.webm
           retention-days: 7
-EOF
