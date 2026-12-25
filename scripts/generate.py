@@ -110,6 +110,13 @@ def render_source(work_dir: str, meta: dict, cfg: dict) -> str:
         nm = os.path.join(REPO_ROOT, "node_modules")
         if os.path.isdir(nm):
             env["NODE_PATH"] = nm + (os.pathsep + env["NODE_PATH"] if "NODE_PATH" in env else "")
+        eng_js = os.path.join(work_dir, "engine.js")
+        if os.path.isfile(eng_js):
+            chrome = next((p for p in (os.environ.get("CHROME_BIN", ""), "/usr/bin/google-chrome", "/usr/bin/chromium") if p and os.path.exists(p)), "")
+            if chrome:
+                txt = open(eng_js, encoding="utf-8").read()
+                txt = txt.replace("chromium.launch()", f"chromium.launch({{executablePath:{json.dumps(chrome)},args:['--no-sandbox']}})")
+                open(eng_js, "w", encoding="utf-8").write(txt)
         subprocess.run(["node", "build.js"], cwd=work_dir, env=env, check=True)
         return os.path.join(work_dir, "out3", meta["target"])
     elif eng == "pro_3d":

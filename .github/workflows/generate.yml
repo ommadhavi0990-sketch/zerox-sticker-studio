@@ -44,8 +44,12 @@ jobs:
       contents: write
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
+      - name: Checkout scripts & sources (sparse)
         uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            scripts
+            sources
 
       - name: Ensure ffmpeg with libvpx-vp9
         run: |
@@ -61,25 +65,38 @@ jobs:
 
       - name: Install Python packages
         run: |
-          python -m pip install --quiet pillow
+          PKGS="pillow"
           if [[ "${{ inputs.source_id }}" != bgmi_* && "${{ inputs.source_id }}" != pro_* ]]; then
-            python -m pip install --quiet numpy
+            PKGS="$PKGS numpy"
           fi
           if [[ "${{ inputs.source_id }}" == "01_zerox_gfx_tg" || "${{ inputs.source_id }}" == "10_zerox_gfx_v2" ]]; then
-            python -m pip install --quiet opencv-python-headless
+            PKGS="$PKGS opencv-python-headless"
           fi
+          python -m pip install --quiet $PKGS
 
-      - name: Setup Node & Playwright (BGMI & Exclusive 3D sources)
+      - name: Setup Node (BGMI & Exclusive 3D)
         if: ${{ startsWith(inputs.source_id, 'bgmi_') || startsWith(inputs.source_id, 'pro_') }}
         uses: actions/setup-node@v4
         with:
           node-version: "22"
 
-      - name: Install Playwright & Chromium
+      - name: Cache Playwright package
+        if: ${{ startsWith(inputs.source_id, 'bgmi_') || startsWith(inputs.source_id, 'pro_') }}
+        id: cache-pw
+        uses: actions/cache@v4
+        with:
+          path: node_modules
+          key: pw-core-1.63.0-${{ runner.os }}
+
+      - name: Install Playwright (use system Chrome if present)
         if: ${{ startsWith(inputs.source_id, 'bgmi_') || startsWith(inputs.source_id, 'pro_') }}
         run: |
-          npm install --no-save playwright@1.63.0
-          npx playwright install --with-deps chromium
+          if [ ! -d "node_modules/playwright" ]; then
+            PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm install --no-save playwright@1.63.0
+          fi
+          if [ ! -x "/usr/bin/google-chrome" ] && [ ! -x "/usr/bin/chromium" ]; then
+            npx playwright install --with-deps chromium
+          fi
 
       - name: Render Sticker
         env:

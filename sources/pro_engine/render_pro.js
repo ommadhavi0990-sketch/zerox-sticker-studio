@@ -775,7 +775,9 @@ function browserEngine() {
 
 (async () => {
   const tmpDir = fs.mkdtempSync(path.join(require("os").tmpdir(), "pro-frames-"));
-  const browser = await chromium.launch();
+  const chromePath = [process.env.CHROME_BIN, "/usr/bin/google-chrome", "/usr/bin/chromium", "/usr/bin/chromium-browser"]
+    .find((p) => p && fs.existsSync(p));
+  const browser = await chromium.launch(chromePath ? { executablePath: chromePath, args: ["--no-sandbox"] } : {});
   try {
     const page = await browser.newPage();
     page.on("pageerror", (e) => console.error("PageError:", e.message));
@@ -804,24 +806,26 @@ function browserEngine() {
     const dur = meta.frames / meta.fps;
     let br = Math.min(680, Math.floor((235 * 8) / dur));
     for (let attempt = 0; attempt < 8; attempt++) {
-      const baseArgs = [
+      const args = [
         "-v", "error", "-y",
         "-framerate", String(meta.fps),
         "-i", path.join(tmpDir, "%03d.png"),
         "-c:v", "libvpx-vp9",
         "-pix_fmt", "yuva420p",
         "-b:v", `${br}k`,
+        "-maxrate", `${Math.floor(br * 1.25)}k`,
+        "-bufsize", `${br * 2}k`,
         "-auto-alt-ref", "0",
         "-deadline", "good",
-        "-cpu-used", "1",
+        "-cpu-used", "4",
         "-row-mt", "1",
+        "-threads", "4",
         "-an",
+        outPath,
       ];
-      const passLog = path.join(tmpDir, "passlog");
-      execFileSync("ffmpeg", [...baseArgs, "-pass", "1", "-passlogfile", passLog, "-f", "null", process.platform === "win32" ? "NUL" : "/dev/null"]);
-      execFileSync("ffmpeg", [...baseArgs, "-pass", "2", "-passlogfile", passLog, outPath]);
+      execFileSync("ffmpeg", args);
       if (fs.statSync(outPath).size <= 255 * 1024) break;
-      br = Math.floor(br * 0.82);
+      br = Math.floor(br * 0.80);
     }
     console.log("Rendered pro template:", templateId, meta.h, fs.statSync(outPath).size, "bytes");
   } finally {

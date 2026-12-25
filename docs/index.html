@@ -882,7 +882,7 @@ async function startGenerate() {
   btn.disabled = true;
   document.getElementById("resultBox").style.display = "none";
   resetLogs();
-  startCountdown((selected.id.startsWith("bgmi_") || selected.id.startsWith("pro_")) ? 65 : 38);
+  startCountdown((selected.id.startsWith("bgmi_") || selected.id.startsWith("pro_")) ? 26 : 22);
   setStatus(ICONS.spinner, "Triggering GitHub Actions...", `Job ${jobId} — ${selected.name}`, 12);
   appendLog(`Dispatching ${selected.id} (job=${jobId}) to ${repo}`);
 
@@ -920,8 +920,8 @@ async function startGenerate() {
     appendLog("Workflow dispatched. Waiting for GitHub runner...");
     setStatus(ICONS.spinner, "Waiting for runner...", "Rendering on GitHub Actions...", 24);
     let run = null;
-    for (let i = 0; i < 65; i++) {
-      await new Promise(r => setTimeout(r, 2500));
+    for (let i = 0; i < 80; i++) {
+      await new Promise(r => setTimeout(r, 1500));
       const rRes = await ghFetch(`/repos/${repo}/actions/workflows/generate.yml/runs?per_page=15`);
       const rData = await rRes.json();
       run = (rData.workflow_runs || []).find(w => (w.name || "").includes(`[${jobId}]`));
