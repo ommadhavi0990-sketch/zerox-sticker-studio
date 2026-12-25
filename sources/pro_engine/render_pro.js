@@ -800,7 +800,7 @@ function browserEngine() {
       );
     }
 
-    fs.mkdirSync(path.dirname(path.resolve(outPath)), exist_ok=True);
+    fs.mkdirSync(path.dirname(path.resolve(outPath)), { recursive: true });
     const dur = meta.frames / meta.fps;
     let br = Math.min(680, Math.floor((235 * 8) / dur));
     for (let attempt = 0; attempt < 8; attempt++) {
