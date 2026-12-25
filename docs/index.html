@@ -684,7 +684,7 @@ function renderGallery() {
     card.onclick = () => selectSticker(item.id, true);
     card.innerHTML = `
       <div class="preview-box">
-        <video src="${item.preview}" autoplay preload="auto" loop muted playsinline></video>
+        <video src="${item.preview}" autoplay preload="metadata" loop muted playsinline></video>
         <span class="dim-badge">${item.dimensions}</span>
       </div>
       <div class="card-body">
@@ -703,7 +703,14 @@ function selectSticker(id, scroll = true) {
   document.querySelectorAll("#gallery .card").forEach(c => {
     c.classList.toggle("selected", c.dataset.id === id);
   });
-  document.getElementById("selectedVideo").src = selected.preview;
+  const sv = document.getElementById("selectedVideo");
+  sv.pause();
+  sv.removeAttribute("src");
+  sv.src = selected.preview;
+  sv.muted = true;
+  sv.defaultMuted = true;
+  sv.load();
+  sv.play().catch(() => {});
   document.getElementById("selectedDims").textContent = selected.dimensions;
   document.getElementById("selectedName").textContent = selected.name;
   document.getElementById("selectedTag").textContent = selected.tag;
@@ -719,7 +726,8 @@ function selectSticker(id, scroll = true) {
   if (rawImageFile) processLogoClient();
   if (scroll) {
     const ed = document.getElementById("editorSection");
-    window.scrollTo({ top: Math.max(0, ed.offsetTop - 12), behavior: "smooth" });
+    try { ed.scrollIntoView({ behavior: "smooth", block: "start" }); }
+    catch (e) { window.scrollTo(0, Math.max(0, ed.offsetTop - 12)); }
   }
 }
 
