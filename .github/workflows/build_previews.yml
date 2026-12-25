@@ -61,7 +61,7 @@ jobs:
 
       - name: Render missing previews
         run: |
-          for sid in 01_zerox_gfx_tg 02_zerox_gfx_coin 10_zerox_gfx_v2 pro_cyber_glitch pro_upi_ripple pro_fire_shield pro_holo_card pro_order_tracker pro_legit_vouch; do
+          for sid in 01_zerox_gfx_tg 02_zerox_gfx_coin 10_zerox_gfx_v2 pro_cyber_glitch pro_upi_ripple pro_fire_shield pro_holo_card pro_order_tracker pro_legit_vouch flat_bgmi_airdrop flat_bgmi_plasma flat_pay_vault flat_pay_confetti flat_prof_aurora flat_prof_chrome; do
             if [ ! -f "docs/previews/${sid}.webm" ]; then
               python3 scripts/generate.py --source "$sid" --out "docs/previews/${sid}.webm"
             fi

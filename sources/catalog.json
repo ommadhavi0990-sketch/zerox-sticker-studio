@@ -733,5 +733,139 @@
     ],
     "logo_path": "assets/logo.jpg",
     "logo_mode": "jpg"
+  },
+  {
+    "id": "flat_bgmi_airdrop",
+    "name": "BGMI Tactical Radar",
+    "tag": "BGMI / Store • Red Amber & Radar",
+    "category": "bgmi",
+    "dimensions": "512x148",
+    "engine": "py_flat",
+    "target": "flat_bgmi_airdrop.webm",
+    "preview": "previews/flat_bgmi_airdrop.webm",
+    "fields": [
+      {
+        "key": "title",
+        "label": "Store Title",
+        "default": "ZEROX BGMI STORE"
+      },
+      {
+        "key": "line2",
+        "label": "Tagline / DM",
+        "default": "BGMI ACCOUNTS  •  @ONExZEROXX"
+      }
+    ],
+    "logo_path": "assets/logo.jpg",
+    "logo_mode": "jpg"
+  },
+  {
+    "id": "flat_bgmi_plasma",
+    "name": "BGMI Cyber Drop",
+    "tag": "BGMI / Store • Ice Lime & Glitch",
+    "category": "bgmi",
+    "dimensions": "512x148",
+    "engine": "py_flat",
+    "target": "flat_bgmi_plasma.webm",
+    "preview": "previews/flat_bgmi_plasma.webm",
+    "fields": [
+      {
+        "key": "title",
+        "label": "Store Title",
+        "default": "ZEROX BGMI STORE"
+      },
+      {
+        "key": "line2",
+        "label": "Tagline / DM",
+        "default": "TRUSTED  •  @ONExZEROXX"
+      }
+    ],
+    "logo_path": "assets/logo.jpg",
+    "logo_mode": "jpg"
+  },
+  {
+    "id": "flat_pay_vault",
+    "name": "Payment Laser Vault",
+    "tag": "Payment • Sapphire Scan & Verified",
+    "category": "payment",
+    "dimensions": "512x148",
+    "engine": "py_flat",
+    "target": "flat_pay_vault.webm",
+    "preview": "previews/flat_pay_vault.webm",
+    "fields": [
+      {
+        "key": "pay_title",
+        "label": "Main Heading",
+        "default": "PAYMENT RECEIVED"
+      },
+      {
+        "key": "pay_line2",
+        "label": "Bottom Line / Brand",
+        "default": "THANK YOU  •  ZEROX"
+      }
+    ],
+    "logo_path": "assets/logo.jpg",
+    "logo_mode": "jpg"
+  },
+  {
+    "id": "flat_pay_confetti",
+    "name": "Payment Gold Ribbon",
+    "tag": "Payment • Royal Gold & Confetti",
+    "category": "payment",
+    "dimensions": "512x148",
+    "engine": "py_flat",
+    "target": "flat_pay_confetti.webm",
+    "preview": "previews/flat_pay_confetti.webm",
+    "fields": [
+      {
+        "key": "pay_title",
+        "label": "Main Heading",
+        "default": "PAYMENT RECEIVED"
+      },
+      {
+        "key": "pay_line2",
+        "label": "Bottom Line / Brand",
+        "default": "THANK YOU  •  ZEROX"
+      }
+    ],
+    "logo_path": "assets/logo.jpg",
+    "logo_mode": "jpg"
+  },
+  {
+    "id": "flat_prof_aurora",
+    "name": "Profile Aurora Prism",
+    "tag": "Profile • Logo + Name Only",
+    "category": "brand",
+    "dimensions": "512x148",
+    "engine": "py_flat",
+    "target": "flat_prof_aurora.webm",
+    "preview": "previews/flat_prof_aurora.webm",
+    "fields": [
+      {
+        "key": "title",
+        "label": "Profile Name",
+        "default": "ZEROX GFX"
+      }
+    ],
+    "logo_path": "assets/logo.jpg",
+    "logo_mode": "jpg"
+  },
+  {
+    "id": "flat_prof_chrome",
+    "name": "Profile Glitch Chrome",
+    "tag": "Profile • Logo + Name Only",
+    "category": "brand",
+    "dimensions": "512x148",
+    "engine": "py_flat",
+    "target": "flat_prof_chrome.webm",
+    "preview": "previews/flat_prof_chrome.webm",
+    "fields": [
+      {
+        "key": "title",
+        "label": "Profile Name",
+        "default": "ZEROX GFX"
+      }
+    ],
+    "logo_path": "assets/logo.jpg",
+    "logo_mode": "jpg"
   }
 ]
