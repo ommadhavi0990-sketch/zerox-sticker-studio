@@ -284,9 +284,12 @@
         <div id="statusSub" class="note"></div>
         <div id="resultBox" style="display:none;flex-direction:column;gap:10px;">
           <video id="resultVideo" class="result-video" autoplay loop muted playsinline controls></video>
-          <a id="downloadBtn" class="btn btn-green" style="justify-content:center;text-decoration:none;">
+          <button id="downloadBtn" type="button" class="btn btn-green" style="justify-content:center;width:100%;">
             <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
             Download .webm Sticker
+          </button>
+          <a id="directDownloadLink" href="#" target="_blank" class="btn btn-ghost" style="justify-content:center;text-decoration:none;display:none;">
+            Direct Browser Download (.webm)
           </a>
         </div>
       </div>
@@ -711,24 +714,59 @@ async function startGenerate() {
     if (!run || run.status !== "completed") throw new Error("Render timed out — check Actions run link.");
     if (run.conclusion !== "success") throw new Error(`Render failed (${run.conclusion}) — open View Run for details.`);
 
-    setStatus(ICONS.box, "Downloading generated .webm...", "Unzipping artifact in browser...", 90, run.html_url);
-    const artRes = await ghFetch(`/repos/${repo}/actions/runs/${run.id}/artifacts`);
-    const artData = await artRes.json();
-    const art = (artData.artifacts || []).find(a => a.name === `sticker-${jobId}`) || (artData.artifacts || [])[0];
-    if (!art) throw new Error("Output artifact not found.");
+    setStatus(ICONS.box, "Fetching generated .webm...", "Preparing preview & download...", 90, run.html_url);
+    const fname = `${selected.id}_${jobId}.webm`;
+    const directUrl = `https://github.com/${repo}/releases/download/renders/${fname}`;
+    let url = directUrl;
+    let sizeLabel = "Ready";
 
-    const zipRes = await ghFetch(`/repos/${repo}/actions/artifacts/${art.id}/zip`);
-    if (!zipRes.ok) throw new Error(`Artifact download failed (${zipRes.status})`);
-    const zipBuf = await zipRes.arrayBuffer();
-    const webmBlob = await extractWebmFromZip(zipBuf);
-    const url = URL.createObjectURL(webmBlob);
+    try {
+      const artRes = await ghFetch(`/repos/${repo}/actions/runs/${run.id}/artifacts`);
+      const artData = await artRes.json();
+      const art = (artData.artifacts || []).find(a => a.name === `sticker-${jobId}`) || (artData.artifacts || [])[0];
+      if (art) {
+        const zipRes = await ghFetch(`/repos/${repo}/actions/artifacts/${art.id}/zip`);
+        if (zipRes.ok) {
+          const zipBuf = await zipRes.arrayBuffer();
+          const webmBlob = await extractWebmFromZip(zipBuf);
+          url = URL.createObjectURL(webmBlob);
+          sizeLabel = `${Math.round(webmBlob.size / 1024)} KB`;
+        }
+      }
+    } catch (zipErr) {
+      console.warn("Artifact zip fallback to direct release URL:", zipErr);
+    }
 
-    setStatus(ICONS.check, "Sticker Ready!", `${Math.round(webmBlob.size / 1024)} KB • Telegram Spec Verified`, 100, run.html_url);
+    setStatus(ICONS.check, "Sticker Ready!", `${sizeLabel} • Delivered & Spec Verified`, 100, run.html_url);
     const rv = document.getElementById("resultVideo");
     rv.src = url;
     const dl = document.getElementById("downloadBtn");
-    dl.href = url;
-    dl.download = `${selected.id}_${jobId}.webm`;
+    const ddl = document.getElementById("directDownloadLink");
+    ddl.href = directUrl;
+    ddl.download = fname;
+    ddl.style.display = "inline-flex";
+
+    dl.onclick = () => {
+      const tg = window.Telegram && window.Telegram.WebApp;
+      if (tg && tg.initData) {
+        if (typeof tg.downloadFile === "function") {
+          try {
+            tg.downloadFile({ url: directUrl, file_name: fname });
+            return;
+          } catch (e) {}
+        }
+        if (typeof tg.openLink === "function") {
+          tg.openLink(directUrl);
+          return;
+        }
+      }
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = fname;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    };
     document.getElementById("resultBox").style.display = "flex";
   } catch (err) {
     setStatus(ICONS.alert, "Error", err.message, 100);

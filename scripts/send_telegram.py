@@ -47,6 +47,30 @@ def multipart_post(url: str, fields: dict, file_field: str = "", file_path: str 
         raise RuntimeError(f"Telegram API error {e.code}: {err}")
 
 
+def deliver_to_chat(base: str, chat_id: str, webm_path: str, caption: str, reply_markup: str):
+    try:
+        res_st = multipart_post(
+            f"{base}/sendSticker",
+            {"chat_id": chat_id, "reply_markup": reply_markup},
+            "sticker",
+            webm_path,
+        )
+        print(f"sendSticker [{chat_id}]:", res_st.get("ok"))
+    except Exception as e:
+        print(f"sendSticker warning [{chat_id}]:", e)
+
+    try:
+        res_doc = multipart_post(
+            f"{base}/sendDocument",
+            {"chat_id": chat_id, "caption": caption, "reply_markup": reply_markup},
+            "document",
+            webm_path,
+        )
+        print(f"sendDocument [{chat_id}]:", res_doc.get("ok"))
+    except Exception as e:
+        print(f"sendDocument error [{chat_id}]:", e)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--webm", required=True)
@@ -57,17 +81,30 @@ def main():
     args = ap.parse_args()
 
     token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
-    admin_id = os.environ.get("TELEGRAM_ADMIN_CHAT_ID", "").strip()
-    chat_id = (args.chat_id or "").strip() or admin_id
+    admin_raw = os.environ.get("TELEGRAM_ADMIN_CHAT_ID", "").strip()
+    user_chat = (args.chat_id or "").strip()
 
     if not token:
         print("TELEGRAM_BOT_TOKEN not set; skipping Telegram delivery.")
         return
-    if not chat_id:
-        print("No Telegram chat_id configured; skipping Telegram delivery.")
-        return
-    if chat_id.lower() in ("none", "off", "skip", "false"):
+    if user_chat.lower() in ("none", "off", "skip", "false"):
         print("Telegram delivery disabled for this job.")
+        return
+
+    recipients = []
+    if user_chat:
+        for cid in user_chat.split(","):
+            cid = cid.strip()
+            if cid and cid not in recipients:
+                recipients.append(cid)
+    if admin_raw:
+        for cid in admin_raw.split(","):
+            cid = cid.strip()
+            if cid and cid not in recipients:
+                recipients.append(cid)
+
+    if not recipients:
+        print("No Telegram chat_id configured; skipping Telegram delivery.")
         return
 
     base = f"https://api.telegram.org/bot{token}"
@@ -84,24 +121,8 @@ def main():
         f"Job: {args.job_id}"
     )
 
-    try:
-        res_st = multipart_post(
-            f"{base}/sendSticker",
-            {"chat_id": chat_id, "reply_markup": reply_markup},
-            "sticker",
-            args.webm,
-        )
-        print("sendSticker:", res_st.get("ok"))
-    except Exception as e:
-        print("sendSticker warning (sending as document anyway):", e)
-
-    res_doc = multipart_post(
-        f"{base}/sendDocument",
-        {"chat_id": chat_id, "caption": caption, "reply_markup": reply_markup},
-        "document",
-        args.webm,
-    )
-    print("sendDocument:", res_doc.get("ok"))
+    for cid in recipients:
+        deliver_to_chat(base, cid, args.webm, caption, reply_markup)
 
 
 if __name__ == "__main__":
