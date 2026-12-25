@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ZEROX Sticker Studio • Auto Generator</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
       --bg: #0b0914;
@@ -218,6 +219,10 @@
       </div>
     </div>
     <div class="header-actions">
+      <a class="pill" href="https://t.me/ZEROX_GFXBOT" target="_blank" style="text-decoration:none;">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        @ZEROX_GFXBOT
+      </a>
       <button id="themeToggleBtn" class="pill" onclick="toggleTheme()" title="Switch Dark / White Theme"></button>
       <button id="tokenStatusBtn" class="pill warn" onclick="openTokenModal()"></button>
     </div>
@@ -319,6 +324,19 @@
             </div>
             <div id="logoInfo" class="note" style="margin-top:6px;">Optional — अपलोड न करने पर डिफ़ॉल्ट लोगो रहेगा।</div>
           </div>
+        </div>
+      </div>
+
+      <div class="field" style="padding:11px 12px;border-radius:12px;border:1px solid var(--border);background:var(--card-2);">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+          <label style="margin:0;display:flex;align-items:center;gap:8px;cursor:pointer;color:var(--text);">
+            <input id="tgSendCheck" type="checkbox" checked style="width:16px;height:16px;accent-color:var(--accent);" />
+            <span>Auto-deliver sticker to Telegram Bot (@ZEROX_GFXBOT)</span>
+          </label>
+          <span class="note" id="tgModeBadge" style="font-size:11px;">Default: Admin Chat</span>
+        </div>
+        <div id="tgChatWrap" style="margin-top:8px;">
+          <input id="tgChatInput" type="text" placeholder="Optional Telegram Chat ID (blank = Admin ID)" style="padding:8px 10px;font-size:13px;" />
         </div>
       </div>
 
@@ -433,6 +451,25 @@ function checkHashToken() {
   updateTokenPill();
 }
 
+function initTelegramWebApp() {
+  const tg = window.Telegram && window.Telegram.WebApp;
+  const check = document.getElementById("tgSendCheck");
+  const wrap = document.getElementById("tgChatWrap");
+  const input = document.getElementById("tgChatInput");
+  const badge = document.getElementById("tgModeBadge");
+  if (check && wrap) {
+    check.onchange = () => { wrap.style.display = check.checked ? "block" : "none"; };
+  }
+  if (tg) {
+    try { tg.ready(); tg.expand(); } catch (e) {}
+    const user = tg.initDataUnsafe && tg.initDataUnsafe.user;
+    if (user && user.id && input && badge) {
+      input.value = String(user.id);
+      badge.textContent = `Telegram Mini App (${user.first_name || user.id})`;
+    }
+  }
+}
+
 function updateTokenPill() {
   const btn = document.getElementById("tokenStatusBtn");
   if (getToken()) {
@@ -463,6 +500,7 @@ function saveTokenSettings() {
 async function init() {
   applyTheme(localStorage.getItem("zss_theme") || "dark");
   checkHashToken();
+  initTelegramWebApp();
   const res = await fetch("catalog.json");
   catalog = await res.json();
   document.getElementById("cnt-all").textContent = catalog.length;
@@ -632,6 +670,9 @@ async function startGenerate() {
   document.getElementById("resultBox").style.display = "none";
   setStatus(ICONS.bolt, "Triggering GitHub Actions...", `Job ${jobId} — ${selected.name}`, 12);
 
+  const tgSend = document.getElementById("tgSendCheck").checked;
+  const tgChatId = tgSend ? (document.getElementById("tgChatInput").value.trim() || "") : "off";
+
   try {
     const disp = await ghFetch(`/repos/${repo}/actions/workflows/generate.yml/dispatches`, {
       method: "POST",
@@ -643,7 +684,8 @@ async function startGenerate() {
           source_id: selected.id,
           params_json: JSON.stringify(params),
           logo_b64: processedLogoB64 || "",
-          logo_fit: logoFit
+          logo_fit: logoFit,
+          tg_chat_id: tgChatId
         }
       })
     });

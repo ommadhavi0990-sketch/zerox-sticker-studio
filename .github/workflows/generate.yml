@@ -27,6 +27,11 @@ on:
         required: false
         default: "cover"
         type: string
+      tg_chat_id:
+        description: "Telegram Chat ID for delivery (blank = admin default, 'off' = skip)"
+        required: false
+        default: ""
+        type: string
 
 jobs:
   render:
@@ -100,9 +105,25 @@ jobs:
           subprocess.run(cmd, check=True)
           PY
 
+      - name: Send Sticker to Telegram Bot
+        if: ${{ secrets.TELEGRAM_BOT_TOKEN != '' }}
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_ADMIN_CHAT_ID: ${{ secrets.TELEGRAM_ADMIN_CHAT_ID }}
+          TG_CHAT_ID: ${{ inputs.tg_chat_id }}
+          SOURCE_ID: ${{ inputs.source_id }}
+          JOB_ID: ${{ inputs.job_id }}
+        run: |
+          python3 scripts/send_telegram.py \
+            --webm "out/${SOURCE_ID}_${JOB_ID}.webm" \
+            --chat-id "${TG_CHAT_ID}" \
+            --source-id "${SOURCE_ID}" \
+            --job-id "${JOB_ID}"
+
       - name: Upload Sticker Artifact
         uses: actions/upload-artifact@v4
         with:
           name: sticker-${{ inputs.job_id }}
           path: out/*.webm
           retention-days: 7
+EOF
