@@ -32,6 +32,11 @@ on:
         required: false
         default: ""
         type: string
+      pack_title:
+        description: "Official Telegram Sticker Pack title"
+        required: false
+        default: "ZEROX Sticker Studio"
+        type: string
 
 jobs:
   render:
@@ -84,8 +89,12 @@ jobs:
           LOGO_B64: ${{ inputs.logo_b64 }}
           LOGO_FIT: ${{ inputs.logo_fit }}
         run: |
+          set -o pipefail
           mkdir -p out
-          python3 - << 'PY'
+          {
+            echo "=== ZEROX RENDER LOG $(date -u +%Y-%m-%dT%H:%M:%SZ) ==="
+            echo "Job ID: ${JOB_ID} | Source: ${SOURCE_ID} | Fit: ${LOGO_FIT}"
+            python3 - << 'PY'
           import os, subprocess, sys, base64
           logo_path = ""
           b64 = os.environ.get("LOGO_B64", "").strip()
@@ -106,20 +115,24 @@ jobs:
               cmd += ["--logo-file", logo_path]
           subprocess.run(cmd, check=True)
           PY
+          } 2>&1 | tee -a "out/system_${JOB_ID}.log"
 
-      - name: Send Sticker to Telegram Bot
+      - name: Send Sticker to Telegram Bot & Official Pack
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_ADMIN_CHAT_ID: ${{ secrets.TELEGRAM_ADMIN_CHAT_ID }}
           TG_CHAT_ID: ${{ inputs.tg_chat_id }}
           SOURCE_ID: ${{ inputs.source_id }}
           JOB_ID: ${{ inputs.job_id }}
+          PACK_TITLE: ${{ inputs.pack_title }}
         run: |
+          set -o pipefail
           python3 scripts/send_telegram.py \
             --webm "out/${SOURCE_ID}_${JOB_ID}.webm" \
             --chat-id "${TG_CHAT_ID}" \
             --source-id "${SOURCE_ID}" \
-            --job-id "${JOB_ID}"
+            --job-id "${JOB_ID}" \
+            --pack-title "${PACK_TITLE}" 2>&1 | tee -a "out/system_${JOB_ID}.log"
 
       - name: Publish Direct Download Release
         env:
@@ -133,9 +146,18 @@ jobs:
           fi
           gh release upload renders "$WEBM" --clobber || true
 
-      - name: Upload Sticker Artifact
+      - name: Upload Sticker Artifact (1-day auto-delete)
         uses: actions/upload-artifact@v4
         with:
           name: sticker-${{ inputs.job_id }}
           path: out/*.webm
-          retention-days: 7
+          retention-days: 1
+
+      - name: Upload System Logs (1-day auto-delete)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: logs-${{ inputs.job_id }}
+          path: out/system_*.log
+          if-no-files-found: ignore
+          retention-days: 1

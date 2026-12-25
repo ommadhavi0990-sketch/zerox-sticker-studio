@@ -1,139 +1,144 @@
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ZEROX Sticker Studio • Auto Generator</title>
+  <title>ZEROX Studio — Animated Telegram Sticker Generator</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg: #0b0914;
-      --bg-grad: radial-gradient(circle at top, #1b1038 0%, #0b0914 55%);
-      --card: #151126;
-      --card-2: #1d1736;
-      --header-bg: rgba(21, 17, 38, 0.88);
-      --border: rgba(185, 130, 255, 0.22);
-      --accent: #9333ea;
-      --accent-soft: rgba(168, 85, 247, 0.14);
-      --accent-text: #c084fc;
+      --bg: #090812;
+      --bg-grad: radial-gradient(circle at top center, #191233 0%, #090812 58%);
+      --surface: #131022;
+      --surface-2: #1b1630;
+      --border: rgba(167, 139, 250, 0.2);
+      --accent: #7c3aed;
+      --accent-hover: #6d28d9;
+      --accent-soft: rgba(124, 58, 237, 0.14);
+      --accent-text: #c4b5fd;
+      --green: #16a34a;
       --text: #f8fafc;
-      --muted: #a1a1aa;
-      --input-bg: #0b0914;
-      --stage-a: #17132b;
-      --stage-b: #100d1f;
-      --shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+      --muted: #94a3b8;
+      --input-bg: #0c0a17;
+      --stage-a: #18132d;
+      --stage-b: #0e0b1c;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
     }
 
     body.theme-light {
-      --bg: #f4f6fb;
+      --bg: #f8fafc;
       --bg-grad: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
-      --card: #ffffff;
-      --card-2: #f8fafc;
-      --header-bg: rgba(255, 255, 255, 0.92);
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
       --border: #e2e8f0;
-      --accent: #7c3aed;
-      --accent-soft: rgba(124, 58, 237, 0.08);
-      --accent-text: #6d28d9;
+      --accent: #6d28d9;
+      --accent-hover: #5b21b6;
+      --accent-soft: rgba(109, 40, 217, 0.08);
+      --accent-text: #5b21b6;
+      --green: #15803d;
       --text: #0f172a;
-      --muted: #475569;
+      --muted: #64748b;
       --input-bg: #ffffff;
       --stage-a: #eef2f7;
       --stage-b: #ffffff;
-      --shadow: 0 8px 24px rgba(15, 23, 42, 0.07);
+      --shadow: 0 6px 22px rgba(15, 23, 42, 0.06);
     }
 
     * { box-sizing: border-box; }
-    html {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-    }
+    html { margin: 0; padding: 0; width: 100%; }
     body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      overflow-x: clip;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: var(--bg-grad);
-      background-color: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      transition: background 0.2s ease, color 0.2s ease;
+      margin: 0; padding: 0; width: 100%; overflow-x: clip;
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg-grad); background-color: var(--bg); color: var(--text);
+      min-height: 100vh; line-height: 1.45; -webkit-font-smoothing: antialiased;
     }
 
-    .icon { width: 16px; height: 16px; flex-shrink: 0; display: inline-block; }
+    .icon { width: 16px; height: 16px; flex-shrink: 0; display: block; }
     .icon-lg { width: 20px; height: 20px; }
     @keyframes spin { to { transform: rotate(360deg); } }
     .spin { animation: spin 0.9s linear infinite; }
 
-    .wrap { max-width: 1140px; width: 100%; margin: 0 auto; padding: 12px; }
+    .wrap { max-width: 1140px; width: 100%; margin: 0 auto; padding: 14px; }
+
     header {
-      display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
-      padding: 12px 14px; background: var(--card);
-      border: 1px solid var(--border); border-radius: 16px; margin-bottom: 14px;
-      position: relative; z-index: 20; box-shadow: var(--shadow); width: 100%;
+      display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
+      padding: 14px 16px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; margin-bottom: 16px; box-shadow: var(--shadow); width: 100%;
     }
-    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1 1 220px; }
+    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1 1 240px; }
     .brand-badge {
-      width: 40px; height: 40px; border-radius: 12px; color: #fff;
+      width: 40px; height: 40px; border-radius: 11px; color: #fff; flex-shrink: 0;
       background: linear-gradient(135deg, #7c3aed, #db2777);
-      display: grid; place-items: center; font-weight: 800;
+      display: grid; place-items: center;
     }
-    .brand h1 { font-size: 17px; margin: 0; letter-spacing: -0.01em; }
+    .brand h1 { font-size: 16px; font-weight: 700; margin: 0; letter-spacing: -0.01em; }
     .brand p { font-size: 12px; margin: 2px 0 0; color: var(--muted); }
-    .header-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 
-    .btn {
-      border: 0; border-radius: 10px; padding: 9px 14px; font-weight: 600;
-      cursor: pointer; font-size: 13px; display: inline-flex; align-items: center; gap: 7px;
-      transition: transform .12s ease, opacity .15s ease, background .15s ease;
+    .header-actions {
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
     }
-    .btn:active { transform: scale(0.97); }
+
+    .pill, .btn {
+      height: 38px; padding: 0 14px; border-radius: 10px; font-size: 13px; font-weight: 600;
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      cursor: pointer; text-decoration: none; white-space: nowrap;
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+    .pill:active, .btn:active { transform: scale(0.98); }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-    .btn-primary { background: linear-gradient(135deg, #7c3aed, #db2777); color: #fff; }
-    .btn-green { background: linear-gradient(135deg, #16a34a, #059669); color: #fff; }
-    .btn-ghost { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
-
-    .pill {
-      padding: 7px 12px; border-radius: 999px; font-size: 12px; font-weight: 600;
-      border: 1px solid var(--border); background: var(--card-2); color: var(--text);
-      cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+    .btn-primary {
+      background: linear-gradient(135deg, #7c3aed, #db2777); border-color: transparent; color: #fff;
+      height: 44px; font-size: 14px; width: 100%;
     }
-    .pill.ok { border-color: rgba(22,163,74,0.45); color: #16a34a; background: rgba(22,163,74,0.12); }
+    .btn-green {
+      background: linear-gradient(135deg, #16a34a, #059669); border-color: transparent; color: #fff;
+      height: 42px; width: 100%;
+    }
+    .pill.ok { border-color: rgba(22, 163, 74, 0.45); color: #16a34a; background: rgba(22, 163, 74, 0.12); }
     body:not(.theme-light) .pill.ok { color: #86efac; }
-    .pill.warn { border-color: rgba(217,119,6,0.45); color: #d97706; background: rgba(245,158,11,0.12); }
+    .pill.warn { border-color: rgba(217, 119, 6, 0.45); color: #d97706; background: rgba(245, 158, 11, 0.12); }
     body:not(.theme-light) .pill.warn { color: #fcd34d; }
 
-    .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .controls {
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+      margin-bottom: 16px;
+    }
     .tabs { display: flex; flex-wrap: wrap; gap: 8px; }
     .tab {
-      background: var(--card); color: var(--muted); border: 1px solid var(--border);
-      padding: 8px 13px; border-radius: 999px; font-size: 13px; font-weight: 600; cursor: pointer;
-      display: inline-flex; align-items: center; gap: 6px;
+      height: 36px; padding: 0 13px; border-radius: 999px; font-size: 13px; font-weight: 600;
+      background: var(--surface); color: var(--muted); border: 1px solid var(--border);
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
     }
     .tab.active { background: var(--accent); color: #fff; border-color: transparent; }
 
-    .search-wrap { position: relative; flex: 1; min-width: 220px; max-width: 310px; }
-    .search-wrap .icon { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+    .search-wrap { position: relative; flex: 1 1 220px; max-width: 300px; }
+    .search-wrap .icon {
+      position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+      color: var(--muted); pointer-events: none;
+    }
     .search {
-      width: 100%; background: var(--card); color: var(--text); border: 1px solid var(--border);
-      border-radius: 10px; padding: 9px 12px 9px 34px; font-size: 13px; outline: none;
+      width: 100%; height: 38px; background: var(--surface); color: var(--text);
+      border: 1px solid var(--border); border-radius: 10px; padding: 0 12px 0 36px;
+      font-size: 14px; outline: none;
     }
     .search:focus { border-color: var(--accent); }
 
     .grid {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(min(245px, 100%), 1fr)); gap: 12px; width: 100%;
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(min(245px, 100%), 1fr));
+      gap: 12px; width: 100%;
     }
     .card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
-      overflow: hidden; cursor: pointer; transition: border-color .15s, transform .15s, box-shadow .15s;
-      display: flex; flex-direction: column; box-shadow: var(--shadow); min-width: 0; max-width: 100%;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      overflow: hidden; cursor: pointer; display: flex; flex-direction: column;
+      box-shadow: var(--shadow); min-width: 0; max-width: 100%;
+      transition: border-color 0.15s ease, transform 0.15s ease;
     }
     .card:hover { transform: translateY(-2px); border-color: var(--accent); }
     .card.selected { border: 2px solid var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
 
     .preview-box {
-      height: 136px; display: grid; place-items: center; padding: 10px;
+      height: 136px; display: grid; place-items: center; padding: 10px; position: relative;
       background-image: linear-gradient(45deg, var(--stage-a) 25%, transparent 25%),
         linear-gradient(-45deg, var(--stage-a) 25%, transparent 25%),
         linear-gradient(45deg, transparent 75%, var(--stage-a) 75%),
@@ -141,57 +146,72 @@
       background-size: 18px 18px;
       background-position: 0 0, 0 9px, 9px -9px, -9px 0;
       background-color: var(--stage-b);
-      position: relative;
     }
-    .preview-box.stage-dark {
-      --stage-a: #18142c;
-      --stage-b: #0e0b1b;
-    }
-    .preview-box.stage-light {
-      --stage-a: #e2e8f0;
-      --stage-b: #ffffff;
-    }
+    .preview-box.stage-dark { --stage-a: #18132d; --stage-b: #0e0b1c; }
+    .preview-box.stage-light { --stage-a: #e2e8f0; --stage-b: #ffffff; }
     .preview-box video { max-width: 100%; max-height: 114px; object-fit: contain; pointer-events: none; }
-    .dim-badge {
-      position: absolute; top: 8px; right: 8px; font-size: 10px; font-weight: 700;
-      background: rgba(15, 23, 42, 0.72); color: #f8fafc; padding: 3px 7px; border-radius: 6px;
+
+    .dim-badge, .stage-toggle {
+      position: absolute; top: 8px; height: 24px; padding: 0 8px; border-radius: 6px;
+      font-size: 11px; font-weight: 600; background: rgba(15, 23, 42, 0.78); color: #f8fafc;
+      display: inline-flex; align-items: center;
     }
-    .stage-toggle {
-      position: absolute; top: 8px; left: 8px; font-size: 11px; font-weight: 600;
-      background: rgba(15, 23, 42, 0.72); color: #f8fafc; border: 0; border-radius: 6px;
-      padding: 4px 8px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
-    }
-    .card-body { padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; }
+    .dim-badge { right: 8px; }
+    .stage-toggle { left: 8px; border: 0; cursor: pointer; }
+
+    .card-body { padding: 12px 14px; display: flex; flex-direction: column; gap: 3px; }
     .card-title { font-weight: 700; font-size: 14px; }
     .card-tag { font-size: 12px; color: var(--muted); }
 
     .editor {
-      margin-top: 20px; background: var(--card); border: 1px solid var(--border);
-      border-radius: 18px; padding: 16px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 18px;
-      box-shadow: var(--shadow); width: 100%;
+      margin-top: 20px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 18px; display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 20px;
+      box-shadow: var(--shadow); width: 100%; align-items: start;
     }
     .editor > div { min-width: 0; max-width: 100%; }
     @media (max-width: 820px) { .editor { grid-template-columns: minmax(0, 1fr); padding: 14px; } }
-    #tgModeBadge { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .note, .card-title, .card-tag { overflow-wrap: anywhere; word-break: break-word; }
-    .panel-title { font-size: 15px; font-weight: 700; margin: 0 0 12px; display: flex; align-items: center; gap: 8px; }
+
+    .panel-title {
+      font-size: 15px; font-weight: 700; margin: 0 0 14px;
+      display: flex; align-items: center; gap: 8px;
+    }
     .panel-title .icon { color: var(--accent-text); }
-    .field { margin-bottom: 12px; }
-    .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
+
+    .field { margin-bottom: 13px; }
+    .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
     .field input {
-      width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border);
-      background: var(--input-bg); color: var(--text); font-size: 16px; outline: none;
-      -webkit-user-select: text; user-select: text; touch-action: manipulation;
+      width: 100%; height: 42px; padding: 0 12px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--input-bg); color: var(--text);
+      font-size: 16px; outline: none; -webkit-user-select: text; user-select: text; touch-action: manipulation;
     }
     .field input:focus { border-color: var(--accent); }
 
     .upload-box {
       border: 1.5px dashed var(--accent); border-radius: 14px; padding: 14px;
-      background: var(--accent-soft); display: flex; flex-wrap: wrap; gap: 14px; align-items: center;
+      background: var(--accent-soft); display: flex; flex-direction: column; gap: 12px;
+    }
+    .upload-top { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .upload-actions {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 8px; width: 100%;
     }
     .logo-previews { display: flex; gap: 10px; align-items: center; }
-    .logo-circle { width: 58px; height: 58px; border-radius: 50%; object-fit: cover; border: 2px solid var(--accent); background: #0b0806; }
-    .logo-square { width: 58px; height: 58px; border-radius: 10px; object-fit: cover; border: 1px solid var(--border); background: #0b0806; }
+    .logo-circle { width: 52px; height: 52px; border-radius: 50%; object-fit: cover; border: 2px solid var(--accent); background: #0b0806; }
+    .logo-square { width: 52px; height: 52px; border-radius: 10px; object-fit: cover; border: 1px solid var(--border); background: #0b0806; }
+
+    .delivery-box {
+      padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--surface-2); margin-bottom: 14px;
+    }
+    .delivery-header {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
+    .check-label {
+      display: inline-flex; align-items: center; gap: 8px; cursor: pointer;
+      font-size: 13px; font-weight: 600; color: var(--text); margin: 0;
+    }
+    .check-label input { width: 16px; height: 16px; accent-color: var(--accent); margin: 0; }
+    #tgModeBadge { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; color: var(--muted); }
 
     .spec-chip {
       display: inline-flex; align-items: center; gap: 6px; margin-top: 8px;
@@ -200,12 +220,26 @@
     }
 
     .status-card {
-      margin-top: 14px; padding: 14px; border-radius: 14px; background: var(--card-2);
+      margin-top: 14px; padding: 14px; border-radius: 14px; background: var(--surface-2);
       border: 1px solid var(--border); display: none; flex-direction: column; gap: 10px;
     }
     .status-card.show { display: flex; }
-    .progress-bar { height: 7px; border-radius: 999px; background: rgba(148,163,184,0.22); overflow: hidden; }
-    .progress-fill { height: 100%; width: 15%; background: linear-gradient(90deg, #7c3aed, #16a34a); transition: width .35s ease; }
+    .progress-bar { height: 7px; border-radius: 999px; background: rgba(148, 163, 184, 0.22); overflow: hidden; }
+    .progress-fill { height: 100%; width: 15%; background: linear-gradient(90deg, #7c3aed, #16a34a); transition: width 0.35s ease; }
+    .timer-row { font-size: 12px; font-weight: 700; color: var(--accent-text); }
+
+    .logs-wrap {
+      border: 1px solid var(--border); border-radius: 10px; background: #090711; color: #cbd5e1;
+      padding: 8px 10px; font-size: 11px; line-height: 1.45;
+    }
+    .logs-wrap summary {
+      cursor: pointer; font-weight: 600; color: #e2e8f0;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .logs-pre {
+      margin: 8px 0 0; max-height: 170px; overflow-y: auto; white-space: pre-wrap;
+      word-break: break-word; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px;
+    }
 
     .modal-bg {
       position: fixed; inset: 0; background: rgba(15, 23, 42, 0.78);
@@ -213,24 +247,13 @@
     }
     .modal-bg.show { display: grid; }
     .modal {
-      width: 100%; max-width: 440px; background: var(--card); border: 1px solid var(--border);
+      width: 100%; max-width: 440px; background: var(--surface); border: 1px solid var(--border);
       border-radius: 16px; padding: 18px; box-shadow: var(--shadow);
     }
-    .timer-row {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      font-size: 12px; font-weight: 700; color: var(--accent-text);
-    }
-    .logs-wrap {
-      border: 1px solid var(--border); border-radius: 10px; background: #090711; color: #cbd5e1;
-      padding: 8px 10px; font-size: 11px; line-height: 1.45;
-    }
-    .logs-wrap summary { cursor: pointer; font-weight: 600; color: #e2e8f0; display: flex; justify-content: space-between; align-items: center; }
-    .logs-pre {
-      margin: 8px 0 0; max-height: 170px; overflow-y: auto; white-space: pre-wrap;
-      word-break: break-word; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px;
-    }
-    .note { font-size: 12px; color: var(--muted); line-height: 1.5; }
+    .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 8px; }
+    .note { font-size: 12px; color: var(--muted); line-height: 1.5; overflow-wrap: anywhere; }
     .result-video { width: 100%; max-height: 180px; border-radius: 12px; background: #0b0806; padding: 8px; }
+    .error-inline { font-size: 12px; color: #ef4444; margin-top: 6px; display: none; }
   </style>
 </head>
 <body>
@@ -238,45 +261,33 @@
   <header>
     <div class="brand">
       <div class="brand-badge">
-        <svg class="icon icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        <svg class="icon icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
       </div>
       <div>
-        <h1>ZEROX Sticker Studio</h1>
-        <p>प्रीव्यू देखें • नाम और फोटो डालें • ऑटो-साइज .webm स्टीकर पाएं</p>
+        <h1>ZEROX Studio</h1>
+        <p>Animated Telegram Sticker Automation</p>
       </div>
     </div>
     <div class="header-actions">
-      <a class="pill" href="https://t.me/ZEROX_GFXBOT" target="_blank" style="text-decoration:none;">
+      <a class="pill" href="https://t.me/ZEROX_GFXBOT" target="_blank">
         <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
-        @ZEROX_GFXBOT
+        <span>@ZEROX_GFXBOT</span>
       </a>
-      <button id="themeToggleBtn" class="pill" onclick="toggleTheme()" title="Switch Dark / White Theme"></button>
-      <button id="tokenStatusBtn" class="pill warn" onclick="openTokenModal()"></button>
+      <button id="themeToggleBtn" class="pill" type="button" onclick="toggleTheme()"></button>
+      <button id="tokenStatusBtn" class="pill warn" type="button" onclick="openTokenModal()"></button>
     </div>
   </header>
 
   <div class="controls">
     <div class="tabs" id="tabs">
-      <button class="tab active" data-cat="all">
-        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
-        All (<span id="cnt-all">0</span>)
-      </button>
-      <button class="tab" data-cat="payment">
-        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
-        Payment (<span id="cnt-payment">0</span>)
-      </button>
-      <button class="tab" data-cat="brand">
-        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3 7h7l-5.5 4.5L18.5 21 12 17l-6.5 4 2-7.5L2 9h7z"/></svg>
-        Brand / GFX (<span id="cnt-brand">0</span>)
-      </button>
-      <button class="tab" data-cat="bgmi">
-        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/><circle cx="15" cy="13" r="1"/><circle cx="17" cy="11" r="1"/><rect x="2" y="6" width="20" height="12" rx="4"/></svg>
-        BGMI / Store (<span id="cnt-bgmi">0</span>)
-      </button>
+      <button class="tab active" type="button" data-cat="all">All (<span id="cnt-all">0</span>)</button>
+      <button class="tab" type="button" data-cat="payment">Payment (<span id="cnt-payment">0</span>)</button>
+      <button class="tab" type="button" data-cat="brand">Brand / GFX (<span id="cnt-brand">0</span>)</button>
+      <button class="tab" type="button" data-cat="bgmi">BGMI / Store (<span id="cnt-bgmi">0</span>)</button>
     </div>
     <div class="search-wrap">
       <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-      <input id="searchBox" class="search" type="search" placeholder="Search sticker design..." />
+      <input id="searchBox" class="search" type="search" placeholder="Search sticker templates..." />
     </div>
   </div>
 
@@ -286,19 +297,19 @@
     <div>
       <h2 class="panel-title">
         <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-        1. Selected Sticker Preview
+        <span>1. Selected Template Preview</span>
       </h2>
       <div id="editorPreviewBox" class="preview-box" style="height:190px;border-radius:14px;border:1px solid var(--border);">
         <button type="button" id="stageBgBtn" class="stage-toggle" onclick="togglePreviewStage()">Stage: Auto</button>
         <video id="selectedVideo" autoplay loop muted playsinline></video>
         <span id="selectedDims" class="dim-badge"></span>
       </div>
-      <div style="margin-top:10px;">
+      <div style="margin-top:12px;">
         <div id="selectedName" style="font-weight:700;font-size:16px;"></div>
         <div id="selectedTag" class="note"></div>
         <div class="spec-chip">
           <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-          Auto Telegram Spec: 512px • VP9 • &le;255 KB via Actions
+          <span>Telegram Spec: 512px • VP9 WebM • &le;255 KB</span>
         </div>
       </div>
 
@@ -307,27 +318,25 @@
           <strong id="statusTitle" style="font-size:13px;display:inline-flex;align-items:center;gap:6px;"></strong>
           <div style="display:flex;align-items:center;gap:10px;">
             <span id="timerBadge" class="timer-row" style="display:none;"></span>
-            <a id="runLink" href="#" target="_blank" style="font-size:12px;color:var(--accent-text);display:none;">View Run</a>
+            <a id="runLink" href="#" target="_blank" style="font-size:12px;color:var(--accent-text);display:none;">Actions Run</a>
           </div>
         </div>
         <div class="progress-bar"><div id="progressFill" class="progress-fill"></div></div>
         <div id="statusSub" class="note"></div>
         <details id="logsDetails" class="logs-wrap" open style="display:none;">
           <summary>
-            <span>System Logs (GitHub Actions)</span>
-            <button type="button" class="btn btn-ghost" style="padding:3px 8px;font-size:11px;" onclick="event.preventDefault();copySystemLogs();">Copy</button>
+            <span>System Logs (Auto-deletes in 24h)</span>
+            <button type="button" class="btn" style="height:24px;padding:0 8px;font-size:11px;" onclick="event.preventDefault();copySystemLogs();">Copy</button>
           </summary>
           <pre id="systemLogsPre" class="logs-pre"></pre>
         </details>
-        <div id="resultBox" style="display:none;flex-direction:column;gap:10px;">
+        <div id="resultBox" style="display:none;flex-direction:column;gap:8px;">
           <video id="resultVideo" class="result-video" autoplay loop muted playsinline controls></video>
-          <button id="downloadBtn" type="button" class="btn btn-green" style="justify-content:center;width:100%;">
+          <button id="downloadBtn" type="button" class="btn btn-green">
             <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-            Download .webm Sticker
+            <span>Download .webm Sticker</span>
           </button>
-          <a id="directDownloadLink" href="#" target="_blank" class="btn btn-ghost" style="justify-content:center;text-decoration:none;display:none;">
-            Direct Browser Download (.webm)
-          </a>
+          <a id="directDownloadLink" href="#" target="_blank" class="btn" style="width:100%;display:none;">Direct File Link (.webm)</a>
         </div>
       </div>
     </div>
@@ -335,54 +344,55 @@
     <div>
       <h2 class="panel-title">
         <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
-        2. Name &amp; Auto-Crop Logo
+        <span>2. Customize Text &amp; Logo</span>
       </h2>
       <div id="fieldsContainer"></div>
 
       <div class="field">
-        <label>Logo / Photo (कोई भी साइज अपलोड करें — GitHub Actions अपने आप Telegram साइज में सेट कर देगा)</label>
+        <label>Logo / Avatar (Any size or format — auto-cropped to square)</label>
         <div class="upload-box">
-          <div class="logo-previews" id="logoPreviewWrap" style="display:none;">
-            <img id="logoCirclePrev" class="logo-circle" alt="circle" />
-            <img id="logoSquarePrev" class="logo-square" alt="square" />
-          </div>
-          <div style="flex:1;min-width:180px;">
-            <input id="logoInput" type="file" accept="image/*" style="display:none;" />
-            <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <button type="button" class="btn btn-ghost" onclick="document.getElementById('logoInput').click()">
-                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-                Upload Logo / Photo
-              </button>
-              <button type="button" id="fitToggleBtn" class="btn btn-ghost" onclick="toggleFit()">
-                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/></svg>
-                <span>Crop: Fill Square</span>
-              </button>
-              <button type="button" id="clearLogoBtn" class="btn btn-ghost" style="display:none;" onclick="clearLogo()">
-                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-                Default
-              </button>
+          <div class="upload-top">
+            <div class="logo-previews" id="logoPreviewWrap" style="display:none;">
+              <img id="logoCirclePrev" class="logo-circle" alt="Circle preview" />
+              <img id="logoSquarePrev" class="logo-square" alt="Square preview" />
             </div>
-            <div id="logoInfo" class="note" style="margin-top:6px;">Optional — अपलोड न करने पर डिफ़ॉल्ट लोगो रहेगा।</div>
+            <div id="logoInfo" class="note" style="flex:1;min-width:180px;">Optional — uses default template logo if omitted.</div>
+          </div>
+          <input id="logoInput" type="file" accept="image/*" style="display:none;" />
+          <div class="upload-actions">
+            <button type="button" class="btn" onclick="document.getElementById('logoInput').click()">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+              <span>Upload Image</span>
+            </button>
+            <button type="button" id="fitToggleBtn" class="btn" onclick="toggleFit()">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/></svg>
+              <span>Crop: Fill Square</span>
+            </button>
+            <button type="button" id="clearLogoBtn" class="btn" style="display:none;" onclick="clearLogo()">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+              <span>Reset Logo</span>
+            </button>
           </div>
         </div>
       </div>
 
-      <div class="field" style="padding:11px 12px;border-radius:12px;border:1px solid var(--border);background:var(--card-2);">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-          <label style="margin:0;display:flex;align-items:center;gap:8px;cursor:pointer;color:var(--text);">
-            <input id="tgSendCheck" type="checkbox" checked style="width:16px;height:16px;accent-color:var(--accent);" />
-            <span>Auto-deliver sticker to Telegram Bot (@ZEROX_GFXBOT)</span>
+      <div class="delivery-box">
+        <div class="delivery-header">
+          <label class="check-label">
+            <input id="tgSendCheck" type="checkbox" checked />
+            <span>Deliver to Telegram &amp; Official Sticker Pack</span>
           </label>
-          <span class="note" id="tgModeBadge" style="font-size:11px;">Default: Admin Chat</span>
+          <span id="tgModeBadge">Default: Admin IDs</span>
         </div>
-        <div id="tgChatWrap" style="margin-top:8px;">
-          <input id="tgChatInput" type="text" placeholder="Optional Telegram Chat ID (blank = Admin ID)" style="padding:8px 10px;font-size:13px;" />
+        <div id="tgChatWrap" style="margin-top:10px;display:grid;gap:8px;">
+          <input id="tgChatInput" type="text" inputmode="numeric" placeholder="Optional Chat ID (blank = Admin IDs)" style="width:100%;height:38px;padding:0 10px;border-radius:8px;border:1px solid var(--border);background:var(--input-bg);color:var(--text);font-size:16px;" />
+          <input id="packTitleInput" type="text" placeholder="Sticker Pack Title (default: ZEROX Sticker Studio)" style="width:100%;height:38px;padding:0 10px;border-radius:8px;border:1px solid var(--border);background:var(--input-bg);color:var(--text);font-size:16px;" />
         </div>
       </div>
 
-      <button id="generateBtn" class="btn btn-primary" style="width:100%;justify-content:center;padding:12px;font-size:15px;" onclick="startGenerate()">
+      <button id="generateBtn" class="btn btn-primary" type="button" onclick="startGenerate()">
         <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-        Generate Sticker (.webm)
+        <span>Generate Sticker (.webm)</span>
       </button>
     </div>
   </section>
@@ -390,27 +400,28 @@
 
 <div class="modal-bg" id="tokenModal">
   <div class="modal">
-    <h3 style="margin:0 0 8px;display:flex;align-items:center;gap:8px;">
+    <h3 style="margin:0 0 6px;display:flex;align-items:center;gap:8px;font-size:16px;">
       <svg class="icon icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
-      GitHub Automation Connect
+      <span>Connect GitHub Automation</span>
     </h3>
-    <p class="note">
-      स्टीकर रेंडर करने के लिए GitHub Token केवल आपके ब्राउज़र (localStorage) में सेव होगा—पब्लिक कोड में कभी नहीं जाएगा।
+    <p class="note" style="margin:0 0 12px;">
+      Saved locally in your browser &amp; Telegram CloudStorage (never committed to public code).
     </p>
     <div class="field">
       <label>Repository (owner/repo)</label>
-      <input id="repoInput" type="text" placeholder="ommadhavi0990-sketch/zerox-sticker-studio" />
+      <input id="repoInput" type="text" autocomplete="off" placeholder="ommadhavi0990-sketch/zerox-sticker-studio" />
     </div>
     <div class="field">
-      <label>GitHub Token (PAT with repo / actions:write)</label>
+      <label>GitHub Personal Access Token (Actions: Read &amp; Write)</label>
       <div style="display:flex;gap:8px;">
-        <input id="tokenInput" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="ghp_... या github_pat_..." style="flex:1;" />
-        <button type="button" class="btn btn-ghost" onclick="pasteTokenFromClipboard()">Paste</button>
+        <input id="tokenInput" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="ghp_... or github_pat_..." style="flex:1;" />
+        <button type="button" class="btn" onclick="pasteTokenFromClipboard()">Paste</button>
       </div>
+      <div id="tokenErrorMsg" class="error-inline"></div>
     </div>
-    <div style="display:flex;gap:8px;justify-content:flex-end;">
-      <button class="btn btn-ghost" onclick="closeTokenModal()">Cancel</button>
-      <button class="btn btn-primary" onclick="saveTokenSettings()">Save &amp; Connect</button>
+    <div class="modal-actions">
+      <button type="button" class="btn" onclick="closeTokenModal()">Cancel</button>
+      <button type="button" id="saveTokenBtn" class="btn" style="background:var(--accent);border-color:transparent;color:#fff;" onclick="saveTokenSettings()">Verify &amp; Save</button>
     </div>
   </div>
 </div>
@@ -421,11 +432,7 @@ const ICONS = {
   moon: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>',
   key: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>',
   check: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>',
-  clock: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
-  gear: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
-  box: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>',
   alert: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>',
-  bolt: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>',
   spinner: '<svg class="icon spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>'
 };
 
@@ -447,48 +454,41 @@ function detectRepo() {
   return "ommadhavi0990-sketch/zerox-sticker-studio";
 }
 
+function sanitizeToken(raw) {
+  return String(raw || "").trim().replace(/^(Bearer|token)\s+/i, "").replace(/[\s"'`]+/g, "");
+}
 function getRepo() { return localStorage.getItem("zss_repo") || DEFAULT_REPO; }
-function getToken() { return localStorage.getItem("zss_token") || ""; }
+function getToken() { return sanitizeToken(localStorage.getItem("zss_token") || ""); }
 
 function applyTheme(theme) {
   const isLight = theme === "light";
   document.body.classList.toggle("theme-light", isLight);
   localStorage.setItem("zss_theme", isLight ? "light" : "dark");
   const btn = document.getElementById("themeToggleBtn");
-  btn.innerHTML = isLight ? `${ICONS.moon} Dark Theme` : `${ICONS.sun} White Theme`;
+  btn.innerHTML = isLight ? `${ICONS.moon}<span>Dark</span>` : `${ICONS.sun}<span>White</span>`;
 }
-
 function toggleTheme() {
-  const isLight = document.body.classList.contains("theme-light");
-  applyTheme(isLight ? "dark" : "light");
+  applyTheme(document.body.classList.contains("theme-light") ? "dark" : "light");
 }
 
 function togglePreviewStage() {
   const box = document.getElementById("editorPreviewBox");
   const btn = document.getElementById("stageBgBtn");
   if (stageMode === "auto") {
-    stageMode = "dark";
-    box.classList.remove("stage-light");
-    box.classList.add("stage-dark");
-    btn.textContent = "Stage: Dark";
+    stageMode = "dark"; box.classList.remove("stage-light"); box.classList.add("stage-dark"); btn.textContent = "Stage: Dark";
   } else if (stageMode === "dark") {
-    stageMode = "light";
-    box.classList.remove("stage-dark");
-    box.classList.add("stage-light");
-    btn.textContent = "Stage: White";
+    stageMode = "light"; box.classList.remove("stage-dark"); box.classList.add("stage-light"); btn.textContent = "Stage: White";
   } else {
-    stageMode = "auto";
-    box.classList.remove("stage-dark", "stage-light");
-    btn.textContent = "Stage: Auto";
+    stageMode = "auto"; box.classList.remove("stage-dark", "stage-light"); btn.textContent = "Stage: Auto";
   }
 }
 
 function checkHashToken() {
   if (location.hash && location.hash.includes("token=")) {
     const params = new URLSearchParams(location.hash.slice(1));
-    const tok = params.get("token");
+    const tok = sanitizeToken(params.get("token"));
     const rep = params.get("repo");
-    if (tok) localStorage.setItem("zss_token", tok.trim());
+    if (tok) localStorage.setItem("zss_token", tok);
     if (rep) localStorage.setItem("zss_repo", rep.trim());
     history.replaceState(null, "", location.pathname + location.search);
   }
@@ -502,7 +502,7 @@ function initTelegramWebApp() {
   const input = document.getElementById("tgChatInput");
   const badge = document.getElementById("tgModeBadge");
   if (check && wrap) {
-    check.onchange = () => { wrap.style.display = check.checked ? "block" : "none"; };
+    check.onchange = () => { wrap.style.display = check.checked ? "grid" : "none"; };
   }
   if (tg) {
     try { tg.ready(); tg.expand(); } catch (e) {}
@@ -512,8 +512,9 @@ function initTelegramWebApp() {
     if (tg.CloudStorage && !getToken()) {
       try {
         tg.CloudStorage.getItem("zss_token", (err, val) => {
-          if (!err && val) {
-            localStorage.setItem("zss_token", val);
+          const clean = sanitizeToken(val);
+          if (!err && clean) {
+            localStorage.setItem("zss_token", clean);
             updateTokenPill();
           }
         });
@@ -533,47 +534,75 @@ function updateTokenPill() {
   const btn = document.getElementById("tokenStatusBtn");
   if (getToken()) {
     btn.className = "pill ok";
-    btn.innerHTML = `${ICONS.check} GitHub Connected`;
+    btn.innerHTML = `${ICONS.check}<span>Connected</span>`;
   } else {
     btn.className = "pill warn";
-    btn.innerHTML = `${ICONS.key} GitHub Connect`;
+    btn.innerHTML = `${ICONS.key}<span>Connect GitHub</span>`;
   }
 }
 
 function openTokenModal() {
   document.getElementById("repoInput").value = getRepo();
   document.getElementById("tokenInput").value = getToken();
+  document.getElementById("tokenErrorMsg").style.display = "none";
   document.getElementById("tokenModal").classList.add("show");
   setTimeout(() => { try { document.getElementById("tokenInput").focus(); } catch (e) {} }, 60);
 }
 function closeTokenModal() { document.getElementById("tokenModal").classList.remove("show"); }
+
 function pasteTokenFromClipboard() {
   const tg = window.Telegram && window.Telegram.WebApp;
   if (tg && typeof tg.readTextFromClipboard === "function") {
-    tg.readTextFromClipboard(txt => { if (txt) document.getElementById("tokenInput").value = txt.trim(); });
+    tg.readTextFromClipboard(txt => { if (txt) document.getElementById("tokenInput").value = sanitizeToken(txt); });
     return;
   }
   if (navigator.clipboard && navigator.clipboard.readText) {
     navigator.clipboard.readText().then(txt => {
-      if (txt) document.getElementById("tokenInput").value = txt.trim();
+      if (txt) document.getElementById("tokenInput").value = sanitizeToken(txt);
     }).catch(() => {});
   }
 }
-function saveTokenSettings() {
-  const r = document.getElementById("repoInput").value.trim();
-  const t = document.getElementById("tokenInput").value.trim();
-  if (r) localStorage.setItem("zss_repo", r);
-  if (t) {
+
+async function saveTokenSettings() {
+  const r = document.getElementById("repoInput").value.trim() || DEFAULT_REPO;
+  const t = sanitizeToken(document.getElementById("tokenInput").value);
+  const errEl = document.getElementById("tokenErrorMsg");
+  const saveBtn = document.getElementById("saveTokenBtn");
+  errEl.style.display = "none";
+
+  if (!t) {
+    localStorage.removeItem("zss_token");
+    localStorage.setItem("zss_repo", r);
+    updateTokenPill();
+    closeTokenModal();
+    return;
+  }
+
+  saveBtn.disabled = true;
+  saveBtn.textContent = "Verifying...";
+  try {
+    const res = await fetch(`https://api.github.com/repos/${r}`, {
+      headers: { "Accept": "application/vnd.github+json", "Authorization": `Bearer ${t}` }
+    });
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      throw new Error(data.message ? `GitHub rejected token (${res.status}): ${data.message}` : `Verification failed (${res.status})`);
+    }
+    localStorage.setItem("zss_repo", r);
     localStorage.setItem("zss_token", t);
     const tg = window.Telegram && window.Telegram.WebApp;
     if (tg && tg.CloudStorage) {
       try { tg.CloudStorage.setItem("zss_token", t); } catch (e) {}
     }
-  } else {
-    localStorage.removeItem("zss_token");
+    updateTokenPill();
+    closeTokenModal();
+  } catch (err) {
+    errEl.textContent = err.message;
+    errEl.style.display = "block";
+  } finally {
+    saveBtn.disabled = false;
+    saveBtn.textContent = "Verify & Save";
   }
-  updateTokenPill();
-  closeTokenModal();
 }
 
 async function init() {
@@ -609,7 +638,6 @@ async function init() {
 
 let videoObserver = null;
 let videosUnlocked = false;
-
 function unlockAllVisibleVideos() {
   if (videosUnlocked) return;
   videosUnlocked = true;
@@ -624,8 +652,7 @@ function setupVideoObserver() {
   if (videoObserver) videoObserver.disconnect();
   const vids = document.querySelectorAll("#gallery video");
   vids.forEach(v => {
-    v.muted = true;
-    v.defaultMuted = true;
+    v.muted = true; v.defaultMuted = true;
     v.addEventListener("loadeddata", () => { v.play().catch(() => {}); }, { once: true });
   });
   if (!("IntersectionObserver" in window)) {
@@ -634,9 +661,8 @@ function setupVideoObserver() {
   }
   videoObserver = new IntersectionObserver(entries => {
     for (const ent of entries) {
-      const v = ent.target;
-      if (ent.isIntersecting) v.play().catch(() => {});
-      else v.pause();
+      if (ent.isIntersecting) ent.target.play().catch(() => {});
+      else ent.target.pause();
     }
   }, { rootMargin: "160px 0px" });
   vids.forEach(v => videoObserver.observe(v));
@@ -677,8 +703,7 @@ function selectSticker(id, scroll = true) {
   document.querySelectorAll("#gallery .card").forEach(c => {
     c.classList.toggle("selected", c.dataset.id === id);
   });
-  const v = document.getElementById("selectedVideo");
-  v.src = selected.preview;
+  document.getElementById("selectedVideo").src = selected.preview;
   document.getElementById("selectedDims").textContent = selected.dimensions;
   document.getElementById("selectedName").textContent = selected.name;
   document.getElementById("selectedTag").textContent = selected.tag;
@@ -714,7 +739,7 @@ function clearLogo() {
   document.getElementById("logoInput").value = "";
   document.getElementById("logoPreviewWrap").style.display = "none";
   document.getElementById("clearLogoBtn").style.display = "none";
-  document.getElementById("logoInfo").textContent = "Optional — अपलोड न करने पर डिफ़ॉल्ट लोगो रहेगा।";
+  document.getElementById("logoInfo").textContent = "Optional — uses default template logo if omitted.";
 }
 
 async function processLogoClient() {
@@ -727,10 +752,7 @@ async function processLogoClient() {
     const c = document.createElement("canvas");
     c.width = dim; c.height = dim;
     const ctx = c.getContext("2d");
-    if (!preferPng) {
-      ctx.fillStyle = "#0b0806";
-      ctx.fillRect(0, 0, dim, dim);
-    }
+    if (!preferPng) { ctx.fillStyle = "#0b0806"; ctx.fillRect(0, 0, dim, dim); }
     const scale = logoFit === "cover"
       ? Math.max(dim / img.width, dim / img.height)
       : Math.min(dim / img.width, dim / img.height);
@@ -751,7 +773,7 @@ async function processLogoClient() {
   document.getElementById("logoPreviewWrap").style.display = "flex";
   document.getElementById("clearLogoBtn").style.display = "inline-flex";
   const kb = Math.round((dataUrl.length * 0.75) / 1024);
-  document.getElementById("logoInfo").textContent = `Auto-set ready (${kb} KB) — Actions इसे अपने आप Telegram साइज में सेट करेगा`;
+  document.getElementById("logoInfo").textContent = `Ready (${kb} KB) — auto-resized for Telegram 512px limit.`;
 }
 
 async function ghFetch(path, opts = {}) {
@@ -785,10 +807,7 @@ function startCountdown(estSeconds = 40) {
 function stopCountdown(finalLabel = "") {
   if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
   const tb = document.getElementById("timerBadge");
-  if (finalLabel) {
-    tb.style.display = "inline-flex";
-    tb.textContent = finalLabel;
-  }
+  if (finalLabel) { tb.style.display = "inline-flex"; tb.textContent = finalLabel; }
 }
 
 function resetLogs() {
@@ -796,14 +815,12 @@ function resetLogs() {
   document.getElementById("logsDetails").style.display = "block";
   document.getElementById("systemLogsPre").textContent = "";
 }
-
 function appendLog(msg) {
   const pre = document.getElementById("systemLogsPre");
   const ts = new Date().toTimeString().slice(0, 8);
   pre.textContent += `[${ts}] ${msg}\n`;
   pre.scrollTop = pre.scrollHeight;
 }
-
 function copySystemLogs() {
   const txt = document.getElementById("systemLogsPre").textContent;
   if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -832,7 +849,7 @@ async function syncJobStepLogs(repo, runId) {
 function setStatus(iconHtml, title, sub, pct, runUrl = "") {
   const card = document.getElementById("statusCard");
   card.classList.add("show");
-  document.getElementById("statusTitle").innerHTML = `${iconHtml} <span>${title}</span>`;
+  document.getElementById("statusTitle").innerHTML = `${iconHtml}<span>${title}</span>`;
   document.getElementById("statusSub").textContent = sub;
   document.getElementById("progressFill").style.width = pct + "%";
   const link = document.getElementById("runLink");
@@ -855,13 +872,13 @@ async function startGenerate() {
   btn.disabled = true;
   document.getElementById("resultBox").style.display = "none";
   resetLogs();
-  const est = selected.id.startsWith("bgmi_") ? 65 : 38;
-  startCountdown(est);
+  startCountdown(selected.id.startsWith("bgmi_") ? 65 : 38);
   setStatus(ICONS.spinner, "Triggering GitHub Actions...", `Job ${jobId} — ${selected.name}`, 12);
   appendLog(`Dispatching ${selected.id} (job=${jobId}) to ${repo}`);
 
   const tgSend = document.getElementById("tgSendCheck").checked;
   const tgChatId = tgSend ? (document.getElementById("tgChatInput").value.trim() || "") : "off";
+  const packTitle = document.getElementById("packTitleInput").value.trim() || "ZEROX Sticker Studio";
 
   try {
     const disp = await ghFetch(`/repos/${repo}/actions/workflows/generate.yml/dispatches`, {
@@ -875,17 +892,23 @@ async function startGenerate() {
           params_json: JSON.stringify(params),
           logo_b64: processedLogoB64 || "",
           logo_fit: logoFit,
-          tg_chat_id: tgChatId
+          tg_chat_id: tgChatId,
+          pack_title: packTitle
         }
       })
     });
     if (!disp.ok) {
       const txt = await disp.text();
+      if (disp.status === 401) {
+        localStorage.removeItem("zss_token");
+        updateTokenPill();
+        throw new Error("GitHub token invalid or expired (401). Click 'Connect GitHub' to update it.");
+      }
       throw new Error(`Dispatch failed (${disp.status}): ${txt}`);
     }
 
-    appendLog("Workflow dispatched OK. Waiting for GitHub runner...");
-    setStatus(ICONS.spinner, "Waiting for GitHub runner...", "स्टीकर तैयार हो रहा है — लाइव प्रोग्रेस नीचे देखें", 24);
+    appendLog("Workflow dispatched. Waiting for GitHub runner...");
+    setStatus(ICONS.spinner, "Waiting for runner...", "Rendering on GitHub Actions...", 24);
     let run = null;
     for (let i = 0; i < 65; i++) {
       await new Promise(r => setTimeout(r, 2500));
@@ -895,16 +918,16 @@ async function startGenerate() {
       if (run) {
         await syncJobStepLogs(repo, run.id);
         if (run.status === "queued") setStatus(ICONS.spinner, "Queued on GitHub...", `Run #${run.run_number}`, 32, run.html_url);
-        else if (run.status === "in_progress") setStatus(ICONS.spinner, "Rendering & Optimizing .webm...", `Run #${run.run_number}`, Math.min(84, 38 + i * 2), run.html_url);
+        else if (run.status === "in_progress") setStatus(ICONS.spinner, "Rendering .webm sticker...", `Run #${run.run_number}`, Math.min(84, 38 + i * 2), run.html_url);
         else if (run.status === "completed") break;
       }
     }
 
-    if (!run || run.status !== "completed") throw new Error("Render timed out — check Actions run link.");
+    if (!run || run.status !== "completed") throw new Error("Render timed out — check Actions Run link.");
     await syncJobStepLogs(repo, run.id);
-    if (run.conclusion !== "success") throw new Error(`Render failed (${run.conclusion}) — open View Run for details.`);
+    if (run.conclusion !== "success") throw new Error(`Render failed (${run.conclusion}) — check System Logs or Actions Run.`);
 
-    setStatus(ICONS.spinner, "Fetching generated .webm...", "Preparing preview & download...", 92, run.html_url);
+    setStatus(ICONS.spinner, "Preparing sticker...", "Fetching .webm output...", 92, run.html_url);
     const fname = `${selected.id}_${jobId}.webm`;
     const directUrl = `https://github.com/${repo}/releases/download/renders/${fname}`;
     let url = directUrl;
@@ -921,20 +944,19 @@ async function startGenerate() {
           const webmBlob = await extractWebmFromZip(zipBuf);
           url = URL.createObjectURL(webmBlob);
           sizeLabel = `${Math.round(webmBlob.size / 1024)} KB`;
-          appendLog(`Artifact ready: ${fname} (${sizeLabel})`);
+          appendLog(`Output ready: ${fname} (${sizeLabel})`);
         }
       }
     } catch (zipErr) {
-      appendLog("Using direct release URL fallback for preview/download.");
-      console.warn("Artifact zip fallback to direct release URL:", zipErr);
+      appendLog("Using direct Release URL for preview/download.");
     }
 
     const totalSec = Math.round((Date.now() - renderStartMs) / 1000);
     stopCountdown(`Done in ${totalSec}s`);
-    appendLog(`Completed in ${totalSec}s! Telegram bot delivery triggered.`);
-    setStatus(ICONS.check, "Sticker Ready!", `${sizeLabel} • Delivered & Spec Verified`, 100, run.html_url);
-    const rv = document.getElementById("resultVideo");
-    rv.src = url;
+    appendLog(`Completed in ${totalSec}s. Delivered to Telegram & Official Pack.`);
+    setStatus(ICONS.check, "Sticker Ready", `${sizeLabel} • Spec Verified & Delivered`, 100, run.html_url);
+
+    document.getElementById("resultVideo").src = url;
     const dl = document.getElementById("downloadBtn");
     const ddl = document.getElementById("directDownloadLink");
     ddl.href = directUrl;
@@ -945,28 +967,19 @@ async function startGenerate() {
       const tg = window.Telegram && window.Telegram.WebApp;
       if (tg && tg.initData) {
         if (typeof tg.downloadFile === "function") {
-          try {
-            tg.downloadFile({ url: directUrl, file_name: fname });
-            return;
-          } catch (e) {}
+          try { tg.downloadFile({ url: directUrl, file_name: fname }); return; } catch (e) {}
         }
-        if (typeof tg.openLink === "function") {
-          tg.openLink(directUrl);
-          return;
-        }
+        if (typeof tg.openLink === "function") { tg.openLink(directUrl); return; }
       }
       const a = document.createElement("a");
-      a.href = url;
-      a.download = fname;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
+      a.href = url; a.download = fname;
+      document.body.appendChild(a); a.click(); a.remove();
     };
     document.getElementById("resultBox").style.display = "flex";
   } catch (err) {
     stopCountdown("Failed");
     appendLog(`ERROR: ${err.message}`);
-    setStatus(ICONS.alert, "Error", err.message, 100);
+    setStatus(ICONS.alert, "Generation Failed", err.message, 100);
   } finally {
     btn.disabled = false;
   }
