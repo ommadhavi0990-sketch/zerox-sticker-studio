@@ -43,14 +43,16 @@
     }
 
     * { box-sizing: border-box; }
-    html, body {
+    html {
       margin: 0;
       padding: 0;
       width: 100%;
-      max-width: 100vw;
-      overflow-x: hidden;
     }
     body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      overflow-x: clip;
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       background: var(--bg-grad);
       background-color: var(--bg);
@@ -61,13 +63,15 @@
 
     .icon { width: 16px; height: 16px; flex-shrink: 0; display: inline-block; }
     .icon-lg { width: 20px; height: 20px; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .spin { animation: spin 0.9s linear infinite; }
 
     .wrap { max-width: 1140px; width: 100%; margin: 0 auto; padding: 12px; }
     header {
       display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
-      padding: 12px 14px; background: var(--header-bg); backdrop-filter: blur(12px);
+      padding: 12px 14px; background: var(--card);
       border: 1px solid var(--border); border-radius: 16px; margin-bottom: 14px;
-      position: sticky; top: 8px; z-index: 20; box-shadow: var(--shadow); width: 100%;
+      position: relative; z-index: 20; box-shadow: var(--shadow); width: 100%;
     }
     .brand { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1 1 220px; }
     .brand-badge {
@@ -176,7 +180,8 @@
     .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
     .field input {
       width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border);
-      background: var(--input-bg); color: var(--text); font-size: 14px; outline: none;
+      background: var(--input-bg); color: var(--text); font-size: 16px; outline: none;
+      -webkit-user-select: text; user-select: text; touch-action: manipulation;
     }
     .field input:focus { border-color: var(--accent); }
 
@@ -203,13 +208,26 @@
     .progress-fill { height: 100%; width: 15%; background: linear-gradient(90deg, #7c3aed, #16a34a); transition: width .35s ease; }
 
     .modal-bg {
-      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); backdrop-filter: blur(5px);
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.78);
       display: none; place-items: center; z-index: 50; padding: 16px;
     }
     .modal-bg.show { display: grid; }
     .modal {
       width: 100%; max-width: 440px; background: var(--card); border: 1px solid var(--border);
       border-radius: 16px; padding: 18px; box-shadow: var(--shadow);
+    }
+    .timer-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      font-size: 12px; font-weight: 700; color: var(--accent-text);
+    }
+    .logs-wrap {
+      border: 1px solid var(--border); border-radius: 10px; background: #090711; color: #cbd5e1;
+      padding: 8px 10px; font-size: 11px; line-height: 1.45;
+    }
+    .logs-wrap summary { cursor: pointer; font-weight: 600; color: #e2e8f0; display: flex; justify-content: space-between; align-items: center; }
+    .logs-pre {
+      margin: 8px 0 0; max-height: 170px; overflow-y: auto; white-space: pre-wrap;
+      word-break: break-word; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px;
     }
     .note { font-size: 12px; color: var(--muted); line-height: 1.5; }
     .result-video { width: 100%; max-height: 180px; border-radius: 12px; background: #0b0806; padding: 8px; }
@@ -285,12 +303,22 @@
       </div>
 
       <div id="statusCard" class="status-card">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
           <strong id="statusTitle" style="font-size:13px;display:inline-flex;align-items:center;gap:6px;"></strong>
-          <a id="runLink" href="#" target="_blank" style="font-size:12px;color:var(--accent-text);display:none;">View Run</a>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <span id="timerBadge" class="timer-row" style="display:none;"></span>
+            <a id="runLink" href="#" target="_blank" style="font-size:12px;color:var(--accent-text);display:none;">View Run</a>
+          </div>
         </div>
         <div class="progress-bar"><div id="progressFill" class="progress-fill"></div></div>
         <div id="statusSub" class="note"></div>
+        <details id="logsDetails" class="logs-wrap" open style="display:none;">
+          <summary>
+            <span>System Logs (GitHub Actions)</span>
+            <button type="button" class="btn btn-ghost" style="padding:3px 8px;font-size:11px;" onclick="event.preventDefault();copySystemLogs();">Copy</button>
+          </summary>
+          <pre id="systemLogsPre" class="logs-pre"></pre>
+        </details>
         <div id="resultBox" style="display:none;flex-direction:column;gap:10px;">
           <video id="resultVideo" class="result-video" autoplay loop muted playsinline controls></video>
           <button id="downloadBtn" type="button" class="btn btn-green" style="justify-content:center;width:100%;">
@@ -375,7 +403,10 @@
     </div>
     <div class="field">
       <label>GitHub Token (PAT with repo / actions:write)</label>
-      <input id="tokenInput" type="password" placeholder="ghp_... या github_pat_..." />
+      <div style="display:flex;gap:8px;">
+        <input id="tokenInput" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="ghp_... या github_pat_..." style="flex:1;" />
+        <button type="button" class="btn btn-ghost" onclick="pasteTokenFromClipboard()">Paste</button>
+      </div>
     </div>
     <div style="display:flex;gap:8px;justify-content:flex-end;">
       <button class="btn btn-ghost" onclick="closeTokenModal()">Cancel</button>
@@ -394,7 +425,8 @@ const ICONS = {
   gear: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
   box: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>',
   alert: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>',
-  bolt: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>'
+  bolt: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>',
+  spinner: '<svg class="icon spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>'
 };
 
 const DEFAULT_REPO = detectRepo();
@@ -474,6 +506,19 @@ function initTelegramWebApp() {
   }
   if (tg) {
     try { tg.ready(); tg.expand(); } catch (e) {}
+    if (typeof tg.disableVerticalSwipes === "function") {
+      try { tg.disableVerticalSwipes(); } catch (e) {}
+    }
+    if (tg.CloudStorage && !getToken()) {
+      try {
+        tg.CloudStorage.getItem("zss_token", (err, val) => {
+          if (!err && val) {
+            localStorage.setItem("zss_token", val);
+            updateTokenPill();
+          }
+        });
+      } catch (e) {}
+    }
     const user = tg.initDataUnsafe && tg.initDataUnsafe.user;
     if (user && user.id && input && badge) {
       input.value = String(user.id);
@@ -499,14 +544,34 @@ function openTokenModal() {
   document.getElementById("repoInput").value = getRepo();
   document.getElementById("tokenInput").value = getToken();
   document.getElementById("tokenModal").classList.add("show");
+  setTimeout(() => { try { document.getElementById("tokenInput").focus(); } catch (e) {} }, 60);
 }
 function closeTokenModal() { document.getElementById("tokenModal").classList.remove("show"); }
+function pasteTokenFromClipboard() {
+  const tg = window.Telegram && window.Telegram.WebApp;
+  if (tg && typeof tg.readTextFromClipboard === "function") {
+    tg.readTextFromClipboard(txt => { if (txt) document.getElementById("tokenInput").value = txt.trim(); });
+    return;
+  }
+  if (navigator.clipboard && navigator.clipboard.readText) {
+    navigator.clipboard.readText().then(txt => {
+      if (txt) document.getElementById("tokenInput").value = txt.trim();
+    }).catch(() => {});
+  }
+}
 function saveTokenSettings() {
   const r = document.getElementById("repoInput").value.trim();
   const t = document.getElementById("tokenInput").value.trim();
   if (r) localStorage.setItem("zss_repo", r);
-  if (t) localStorage.setItem("zss_token", t);
-  else localStorage.removeItem("zss_token");
+  if (t) {
+    localStorage.setItem("zss_token", t);
+    const tg = window.Telegram && window.Telegram.WebApp;
+    if (tg && tg.CloudStorage) {
+      try { tg.CloudStorage.setItem("zss_token", t); } catch (e) {}
+    }
+  } else {
+    localStorage.removeItem("zss_token");
+  }
   updateTokenPill();
   closeTokenModal();
 }
@@ -543,25 +608,37 @@ async function init() {
 }
 
 let videoObserver = null;
+let videosUnlocked = false;
+
+function unlockAllVisibleVideos() {
+  if (videosUnlocked) return;
+  videosUnlocked = true;
+  document.querySelectorAll("#gallery video, #selectedVideo").forEach(v => {
+    v.muted = true;
+    v.play().catch(() => {});
+  });
+}
+document.addEventListener("pointerdown", unlockAllVisibleVideos, { once: true, passive: true });
 
 function setupVideoObserver() {
   if (videoObserver) videoObserver.disconnect();
   const vids = document.querySelectorAll("#gallery video");
+  vids.forEach(v => {
+    v.muted = true;
+    v.defaultMuted = true;
+    v.addEventListener("loadeddata", () => { v.play().catch(() => {}); }, { once: true });
+  });
   if (!("IntersectionObserver" in window)) {
-    vids.forEach(v => { if (!v.getAttribute("src") && v.dataset.src) v.src = v.dataset.src; v.play().catch(() => {}); });
+    vids.forEach(v => v.play().catch(() => {}));
     return;
   }
   videoObserver = new IntersectionObserver(entries => {
     for (const ent of entries) {
       const v = ent.target;
-      if (ent.isIntersecting) {
-        if (!v.getAttribute("src") && v.dataset.src) v.src = v.dataset.src;
-        v.play().catch(() => {});
-      } else {
-        v.pause();
-      }
+      if (ent.isIntersecting) v.play().catch(() => {});
+      else v.pause();
     }
-  }, { rootMargin: "140px 0px" });
+  }, { rootMargin: "160px 0px" });
   vids.forEach(v => videoObserver.observe(v));
 }
 
@@ -576,11 +653,12 @@ function renderGallery() {
   el.innerHTML = "";
   for (const item of items) {
     const card = document.createElement("div");
+    card.dataset.id = item.id;
     card.className = "card" + (selected && selected.id === item.id ? " selected" : "");
     card.onclick = () => selectSticker(item.id, true);
     card.innerHTML = `
       <div class="preview-box">
-        <video data-src="${item.preview}" preload="metadata" loop muted playsinline></video>
+        <video src="${item.preview}" autoplay preload="auto" loop muted playsinline></video>
         <span class="dim-badge">${item.dimensions}</span>
       </div>
       <div class="card-body">
@@ -596,7 +674,9 @@ function renderGallery() {
 function selectSticker(id, scroll = true) {
   selected = catalog.find(x => x.id === id);
   if (!selected) return;
-  renderGallery();
+  document.querySelectorAll("#gallery .card").forEach(c => {
+    c.classList.toggle("selected", c.dataset.id === id);
+  });
   const v = document.getElementById("selectedVideo");
   v.src = selected.preview;
   document.getElementById("selectedDims").textContent = selected.dimensions;
@@ -608,11 +688,14 @@ function selectSticker(id, scroll = true) {
   for (const f of selected.fields) {
     const div = document.createElement("div");
     div.className = "field";
-    div.innerHTML = `<label>${f.label}</label><input type="text" data-key="${f.key}" value="${escapeHtml(f.default)}" />`;
+    div.innerHTML = `<label>${f.label}</label><input type="text" inputmode="text" autocomplete="off" data-key="${f.key}" value="${escapeHtml(f.default)}" />`;
     fc.appendChild(div);
   }
   if (rawImageFile) processLogoClient();
-  if (scroll) document.getElementById("editorSection").scrollIntoView({ behavior: "smooth", block: "start" });
+  if (scroll) {
+    const ed = document.getElementById("editorSection");
+    window.scrollTo({ top: Math.max(0, ed.offsetTop - 12), behavior: "smooth" });
+  }
 }
 
 function escapeHtml(s) {
@@ -681,6 +764,71 @@ async function ghFetch(path, opts = {}) {
   return fetch(`https://api.github.com${path}`, Object.assign({}, opts, { headers }));
 }
 
+let timerInterval = null;
+let renderStartMs = 0;
+let lastLoggedStepState = {};
+
+function startCountdown(estSeconds = 40) {
+  stopCountdown();
+  renderStartMs = Date.now();
+  const tb = document.getElementById("timerBadge");
+  tb.style.display = "inline-flex";
+  const tick = () => {
+    const elapsed = Math.floor((Date.now() - renderStartMs) / 1000);
+    const left = Math.max(0, estSeconds - elapsed);
+    tb.textContent = left > 0 ? `${elapsed}s elapsed • ~${left}s left` : `${elapsed}s elapsed • finalizing...`;
+  };
+  tick();
+  timerInterval = setInterval(tick, 1000);
+}
+
+function stopCountdown(finalLabel = "") {
+  if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+  const tb = document.getElementById("timerBadge");
+  if (finalLabel) {
+    tb.style.display = "inline-flex";
+    tb.textContent = finalLabel;
+  }
+}
+
+function resetLogs() {
+  lastLoggedStepState = {};
+  document.getElementById("logsDetails").style.display = "block";
+  document.getElementById("systemLogsPre").textContent = "";
+}
+
+function appendLog(msg) {
+  const pre = document.getElementById("systemLogsPre");
+  const ts = new Date().toTimeString().slice(0, 8);
+  pre.textContent += `[${ts}] ${msg}\n`;
+  pre.scrollTop = pre.scrollHeight;
+}
+
+function copySystemLogs() {
+  const txt = document.getElementById("systemLogsPre").textContent;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).catch(() => {});
+  }
+}
+
+async function syncJobStepLogs(repo, runId) {
+  try {
+    const jRes = await ghFetch(`/repos/${repo}/actions/runs/${runId}/jobs`);
+    if (!jRes.ok) return;
+    const jData = await jRes.json();
+    const job = (jData.jobs || [])[0];
+    if (!job) return;
+    for (const st of job.steps || []) {
+      const key = `${st.number}:${st.status}:${st.conclusion || ""}`;
+      if (!lastLoggedStepState[key]) {
+        lastLoggedStepState[key] = true;
+        const badge = st.conclusion ? st.conclusion.toUpperCase() : st.status;
+        appendLog(`Step ${st.number}: ${st.name} -> ${badge}`);
+      }
+    }
+  } catch (e) {}
+}
+
 function setStatus(iconHtml, title, sub, pct, runUrl = "") {
   const card = document.getElementById("statusCard");
   card.classList.add("show");
@@ -706,7 +854,11 @@ async function startGenerate() {
   const btn = document.getElementById("generateBtn");
   btn.disabled = true;
   document.getElementById("resultBox").style.display = "none";
-  setStatus(ICONS.bolt, "Triggering GitHub Actions...", `Job ${jobId} — ${selected.name}`, 12);
+  resetLogs();
+  const est = selected.id.startsWith("bgmi_") ? 65 : 38;
+  startCountdown(est);
+  setStatus(ICONS.spinner, "Triggering GitHub Actions...", `Job ${jobId} — ${selected.name}`, 12);
+  appendLog(`Dispatching ${selected.id} (job=${jobId}) to ${repo}`);
 
   const tgSend = document.getElementById("tgSendCheck").checked;
   const tgChatId = tgSend ? (document.getElementById("tgChatInput").value.trim() || "") : "off";
@@ -732,24 +884,27 @@ async function startGenerate() {
       throw new Error(`Dispatch failed (${disp.status}): ${txt}`);
     }
 
-    setStatus(ICONS.clock, "Waiting for GitHub runner...", "आमतौर पर 25–45 सेकंड लगते हैं (BGMI में ~60s)", 28);
+    appendLog("Workflow dispatched OK. Waiting for GitHub runner...");
+    setStatus(ICONS.spinner, "Waiting for GitHub runner...", "स्टीकर तैयार हो रहा है — लाइव प्रोग्रेस नीचे देखें", 24);
     let run = null;
-    for (let i = 0; i < 60; i++) {
-      await new Promise(r => setTimeout(r, 3000));
+    for (let i = 0; i < 65; i++) {
+      await new Promise(r => setTimeout(r, 2500));
       const rRes = await ghFetch(`/repos/${repo}/actions/workflows/generate.yml/runs?per_page=15`);
       const rData = await rRes.json();
       run = (rData.workflow_runs || []).find(w => (w.name || "").includes(`[${jobId}]`));
       if (run) {
-        if (run.status === "queued") setStatus(ICONS.clock, "Queued on GitHub...", `Run #${run.run_number}`, 35, run.html_url);
-        else if (run.status === "in_progress") setStatus(ICONS.gear, "Rendering & Optimizing .webm...", `Run #${run.run_number}`, Math.min(82, 42 + i * 2), run.html_url);
+        await syncJobStepLogs(repo, run.id);
+        if (run.status === "queued") setStatus(ICONS.spinner, "Queued on GitHub...", `Run #${run.run_number}`, 32, run.html_url);
+        else if (run.status === "in_progress") setStatus(ICONS.spinner, "Rendering & Optimizing .webm...", `Run #${run.run_number}`, Math.min(84, 38 + i * 2), run.html_url);
         else if (run.status === "completed") break;
       }
     }
 
     if (!run || run.status !== "completed") throw new Error("Render timed out — check Actions run link.");
+    await syncJobStepLogs(repo, run.id);
     if (run.conclusion !== "success") throw new Error(`Render failed (${run.conclusion}) — open View Run for details.`);
 
-    setStatus(ICONS.box, "Fetching generated .webm...", "Preparing preview & download...", 90, run.html_url);
+    setStatus(ICONS.spinner, "Fetching generated .webm...", "Preparing preview & download...", 92, run.html_url);
     const fname = `${selected.id}_${jobId}.webm`;
     const directUrl = `https://github.com/${repo}/releases/download/renders/${fname}`;
     let url = directUrl;
@@ -766,12 +921,17 @@ async function startGenerate() {
           const webmBlob = await extractWebmFromZip(zipBuf);
           url = URL.createObjectURL(webmBlob);
           sizeLabel = `${Math.round(webmBlob.size / 1024)} KB`;
+          appendLog(`Artifact ready: ${fname} (${sizeLabel})`);
         }
       }
     } catch (zipErr) {
+      appendLog("Using direct release URL fallback for preview/download.");
       console.warn("Artifact zip fallback to direct release URL:", zipErr);
     }
 
+    const totalSec = Math.round((Date.now() - renderStartMs) / 1000);
+    stopCountdown(`Done in ${totalSec}s`);
+    appendLog(`Completed in ${totalSec}s! Telegram bot delivery triggered.`);
     setStatus(ICONS.check, "Sticker Ready!", `${sizeLabel} • Delivered & Spec Verified`, 100, run.html_url);
     const rv = document.getElementById("resultVideo");
     rv.src = url;
@@ -804,6 +964,8 @@ async function startGenerate() {
     };
     document.getElementById("resultBox").style.display = "flex";
   } catch (err) {
+    stopCountdown("Failed");
+    appendLog(`ERROR: ${err.message}`);
     setStatus(ICONS.alert, "Error", err.message, 100);
   } finally {
     btn.disabled = false;
