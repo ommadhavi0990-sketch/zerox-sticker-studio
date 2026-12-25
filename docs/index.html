@@ -786,14 +786,33 @@ async function processLogoClient() {
   document.getElementById("logoInfo").textContent = `Ready (${kb} KB) — auto-resized for Telegram 512px limit.`;
 }
 
-async function ghFetch(path, opts = {}) {
+async function ghFetch(path, opts = {}, retries = 3) {
   const token = getToken();
   const headers = Object.assign({
     "Accept": "application/vnd.github+json",
     "Authorization": `Bearer ${token}`,
     "X-GitHub-Api-Version": "2022-11-28"
   }, opts.headers || {});
-  return fetch(`https://api.github.com${path}`, Object.assign({}, opts, { headers }));
+  let lastErr = null;
+  for (let attempt = 1; attempt <= retries; attempt++) {
+    const ctrl = new AbortController();
+    const tid = setTimeout(() => ctrl.abort(), 18000);
+    try {
+      const res = await fetch(`https://api.github.com${path}`, Object.assign({}, opts, { headers, signal: ctrl.signal }));
+      clearTimeout(tid);
+      return res;
+    } catch (err) {
+      clearTimeout(tid);
+      lastErr = err;
+      if (attempt < retries) {
+        if (typeof appendLog === "function" && document.getElementById("logsDetails")?.style.display === "block") {
+          appendLog(`Network retry (${attempt}/${retries - 1})...`);
+        }
+        await new Promise(r => setTimeout(r, 1200));
+      }
+    }
+  }
+  throw new Error(lastErr?.name === "AbortError" ? "Request timed out reaching GitHub API (check network)" : `Network error reaching GitHub API (${lastErr?.message || "Failed to fetch"})`);
 }
 
 let timerInterval = null;
@@ -922,14 +941,19 @@ async function startGenerate() {
     let run = null;
     for (let i = 0; i < 80; i++) {
       await new Promise(r => setTimeout(r, 1500));
-      const rRes = await ghFetch(`/repos/${repo}/actions/workflows/generate.yml/runs?per_page=15`);
-      const rData = await rRes.json();
-      run = (rData.workflow_runs || []).find(w => (w.name || "").includes(`[${jobId}]`));
-      if (run) {
-        await syncJobStepLogs(repo, run.id);
-        if (run.status === "queued") setStatus(ICONS.spinner, "Queued on GitHub...", `Run #${run.run_number}`, 32, run.html_url);
-        else if (run.status === "in_progress") setStatus(ICONS.spinner, "Rendering .webm sticker...", `Run #${run.run_number}`, Math.min(84, 38 + i * 2), run.html_url);
-        else if (run.status === "completed") break;
+      try {
+        const rRes = await ghFetch(`/repos/${repo}/actions/workflows/generate.yml/runs?per_page=15`, {}, 2);
+        if (!rRes.ok) continue;
+        const rData = await rRes.json();
+        run = (rData.workflow_runs || []).find(w => (w.name || "").includes(`[${jobId}]`));
+        if (run) {
+          await syncJobStepLogs(repo, run.id);
+          if (run.status === "queued") setStatus(ICONS.spinner, "Queued on GitHub...", `Run #${run.run_number}`, 32, run.html_url);
+          else if (run.status === "in_progress") setStatus(ICONS.spinner, "Rendering .webm sticker...", `Run #${run.run_number}`, Math.min(84, 38 + i * 2), run.html_url);
+          else if (run.status === "completed") break;
+        }
+      } catch (pollErr) {
+        appendLog(`Poll hiccup (${pollErr.message}), retrying...`);
       }
     }
 
