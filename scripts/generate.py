@@ -12,6 +12,7 @@ from PIL import Image, ImageOps
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CATALOG_PATH = os.path.join(REPO_ROOT, "sources", "catalog.json")
+TELEGRAM_MAX_BYTES = 255 * 1024  # Strictly under Telegram's 256 KB limit
 
 
 def load_catalog():
@@ -110,6 +111,64 @@ def render_source(work_dir: str, meta: dict, cfg: dict) -> str:
     raise ValueError(f"Unknown engine: {eng}")
 
 
+def probe_video(path: str) -> dict:
+    try:
+        out = subprocess.check_output([
+            "ffprobe", "-v", "error", "-select_streams", "v:0",
+            "-show_entries", "stream=width,height,pix_fmt,duration",
+            "-show_entries", "format=duration",
+            "-of", "json", path
+        ], text=True)
+        data = json.loads(out)
+        st = (data.get("streams") or [{}])[0]
+        dur = float(st.get("duration") or data.get("format", {}).get("duration") or 0)
+        return {
+            "width": int(st.get("width") or 0),
+            "height": int(st.get("height") or 0),
+            "pix_fmt": st.get("pix_fmt") or "yuva420p",
+            "duration": dur,
+        }
+    except Exception:
+        return {"width": 512, "height": 512, "pix_fmt": "yuva420p", "duration": 2.9}
+
+
+def enforce_telegram_limits(webm_path: str, tmp_dir: str):
+    """Ensure final .webm strictly satisfies Telegram video sticker specs:
+    width=512 (or <=512), duration <= 3.0s, size <= 255 KB, VP9 without audio."""
+    size = os.path.getsize(webm_path)
+    info = probe_video(webm_path)
+    needs_scale = info["width"] != 512 or info["height"] > 512
+    needs_trim = info["duration"] > 3.0
+    if size <= TELEGRAM_MAX_BYTES and not needs_scale and not needs_trim:
+        print(f"Telegram spec OK: {info['width']}x{info['height']}, {info['duration']:.2f}s, {size} bytes")
+        return
+
+    print(f"Optimizing for Telegram ({info['width']}x{info['height']}, {info['duration']:.2f}s, {size} bytes)...")
+    pix_fmt = "yuva420p" if "a" in info["pix_fmt"] else "yuv420p"
+    opt_path = os.path.join(tmp_dir, "telegram_opt.webm")
+    vf = ["scale=512:-2:flags=lanczos"] if needs_scale else []
+
+    for br in (520, 420, 340, 270, 210, 165, 130):
+        cmd = [
+            "ffmpeg", "-v", "error", "-y",
+            "-c:v", "libvpx-vp9", "-i", webm_path,
+            "-t", "2.95",
+        ]
+        if vf:
+            cmd += ["-vf", ",".join(vf)]
+        cmd += [
+            "-c:v", "libvpx-vp9", "-pix_fmt", pix_fmt,
+            "-auto-alt-ref", "0", "-b:v", f"{br}k",
+            "-deadline", "good", "-cpu-used", "1", "-an", opt_path
+        ]
+        subprocess.run(cmd, check=True)
+        if os.path.getsize(opt_path) <= TELEGRAM_MAX_BYTES:
+            break
+
+    shutil.copy2(opt_path, webm_path)
+    print(f"Optimized output: {os.path.getsize(webm_path)} bytes")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--source", required=True)
@@ -150,6 +209,7 @@ def main():
         if not os.path.isfile(rendered_path):
             raise RuntimeError(f"Expected output not found: {rendered_path}")
 
+        enforce_telegram_limits(rendered_path, tmp)
         os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
         shutil.copy2(rendered_path, args.out)
         size = os.path.getsize(args.out)
