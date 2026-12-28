@@ -11,6 +11,11 @@ The owner speaks Hinglish. Reply in Hinglish.
 ## First
 Read `GUIDE.md`, then ask: new sticker, edit an existing one, or change the website? For a sticker also ask: name/text, logo, colours, animation style, size.
 
+## Which job
+Ask first: new sticker, or modify an old one?
+- New: always a flat 512x148 rectangle (like the `flat_` stickers, see `sources/flat_pack`).
+- Modify: match the name or ID in `docs/catalog.json` (cards show "Source: ID"). If unsure, confirm with the owner. Change only that sticker and keep its size.
+
 ## New sticker (must appear on the website by itself)
 1. Follow GUIDE.md section 3.
 2. Add the entry to BOTH `sources/catalog.json` and `docs/catalog.json` (keep them identical).

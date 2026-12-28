@@ -7,7 +7,11 @@ Repo: ${REPO}
 Pehle ye poori padho: ${GUIDE}
 ${want ? "Meri request: " + want + "\n" : ""}
 Is order mein kaam karo:
-1. Mujhse poochho: naya sticker ya purana edit? Kaunsa style (premium 3D, glass, neon, gold, fire, water ya mera reference)? Logo, naam, username, text, colour aur size.
+1. Sabse pehle sirf ye poochho: "Naya sticker banana hai, ya purana modify karna hai?"
+   NAYA: size hamesha flat rectangle 512x148 (flat_ wale stickers jaisa, sources/flat_pack dekho). Size mat poochho aur square ya lamba mat banao. Sirf style, logo, naam, username, text aur colour poochho. Nayi unique id do, purane sticker ko mat chhedo.
+   MODIFY: poochho "Kaunsa sticker?" Main naam ya ID bataunga (website par har card ke neeche "Source: ID" likha hai). Neeche ki list se match karo. Ek se zyada match ho ya pakka na ho, to matching naam, ID aur preview dikha kar mujhse confirm karo. Andaza mat lagao. Phir poochho kya badalna hai. Sirf wahi sticker aur wahi cheez badlo, size wahi rakho. Shared engine (flat_pack, pro_engine) mein badlav se doosre stickers na badlein.
+STICKER LIST (naam | ID | size):
+${catalog.map(x => `- ${x.name} | ${x.id} | ${x.dimensions}`).join("\n")}
 2. Jab tak main logo aur details na bhejun, banana shuru mat karo.
 3. Sticker banao, mujhe preview (.webm) aur uska source code bhejo. Jo badlav bolun wo karo.
 4. Phir poochho: "Maine ye sticker bana diya hai, website mein add karun?"
