@@ -510,13 +510,17 @@ function initTelegramWebApp() {
     if (typeof tg.disableVerticalSwipes === "function") {
       try { tg.disableVerticalSwipes(); } catch (e) {}
     }
-    if (tg.CloudStorage && !getToken()) {
+    if (tg.CloudStorage) {
       try {
         tg.CloudStorage.getItem("zss_token", (err, val) => {
           const clean = sanitizeToken(val);
-          if (!err && clean) {
+          if (err) return;
+          const local = getToken();
+          if (!local && clean) {
             localStorage.setItem("zss_token", clean);
             updateTokenPill();
+          } else if (local && !clean) {
+            tg.CloudStorage.setItem("zss_token", local);
           }
         });
       } catch (e) {}
@@ -529,6 +533,11 @@ function initTelegramWebApp() {
       badge.textContent = `Mini App (${shortName})`;
     }
   }
+}
+
+function forgetToken() {
+  localStorage.removeItem("zss_token");
+  try { window.Telegram?.WebApp?.CloudStorage?.removeItem("zss_token"); } catch (e) {}
 }
 
 function updateTokenPill() {
@@ -572,7 +581,7 @@ async function saveTokenSettings() {
   errEl.style.display = "none";
 
   if (!t) {
-    localStorage.removeItem("zss_token");
+    forgetToken();
     localStorage.setItem("zss_repo", r);
     updateTokenPill();
     closeTokenModal();
@@ -609,6 +618,7 @@ async function saveTokenSettings() {
 async function init() {
   applyTheme(localStorage.getItem("zss_theme") || "dark");
   checkHashToken();
+  navigator.storage?.persist?.().catch(() => {});
   initTelegramWebApp();
   const res = await fetch("catalog.json");
   catalog = await res.json();
@@ -929,7 +939,7 @@ async function startGenerate() {
     if (!disp.ok) {
       const txt = await disp.text();
       if (disp.status === 401) {
-        localStorage.removeItem("zss_token");
+        forgetToken();
         updateTokenPill();
         throw new Error("GitHub token invalid or expired (401). Click 'Connect GitHub' to update it.");
       }
