@@ -943,7 +943,7 @@ async function startGenerate() {
     appendLog("Workflow dispatched. Waiting for GitHub runner...");
     setStatus(ICONS.spinner, "Waiting for runner...", "Rendering on GitHub Actions...", 24);
     let run = null;
-    for (let i = 0; i < 80; i++) {
+    for (let i = 0; i < 400; i++) {
       await new Promise(r => setTimeout(r, 1500));
       try {
         const rRes = await ghFetch(`/repos/${repo}/actions/workflows/generate.yml/runs?per_page=15`, {}, 2);
@@ -961,7 +961,7 @@ async function startGenerate() {
       }
     }
 
-    if (!run || run.status !== "completed") throw new Error("Render timed out — check Actions Run link.");
+    if (!run || run.status !== "completed") throw new Error("GitHub abhi bhi bana raha hai. Dobara mat bhejo, thodi der mein Telegram ya Actions Run link dekho.");
     await syncJobStepLogs(repo, run.id);
     if (run.conclusion !== "success") throw new Error(`Render failed (${run.conclusion}) — check System Logs or Actions Run.`);
 
@@ -1067,6 +1067,6 @@ async function extractWebmFromZip(arrayBuffer) {
 
 init();
 </script>
-<script src="chat.js?v=6"></script>
+<script src="chat.js?v=7"></script>
 </body>
 </html>

@@ -131,7 +131,7 @@ async function send() {
     live = wait;
     await startGenerate();
     live = null;
-    if ($("resultBox").style.display === "none") wait.textContent = "Nahi bana. GitHub connect hai ya nahi dekho, phir dobara bhejo. Poora error Manual edit ke logs mein hai.";
+    if ($("resultBox").style.display === "none") wait.textContent = "Abhi sticker nahi mila. " + ($("systemLogsPre")?.textContent.match(/ERROR: [^\n]*(?=\n?$)/)?.[0] || "Manual edit mein status aur logs dekho.");
     else {
       wait.textContent = "Ye lo, sticker ready hai.";
       wait.append(Object.assign(document.createElement("video"), { src: $("resultVideo").src, autoplay: true, loop: true, muted: true, playsInline: true }));
