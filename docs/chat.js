@@ -31,6 +31,20 @@ document.body.insertAdjacentHTML("beforeend", `<div id="cs"><canvas id="csSnow">
 <button id="csMic" aria-label="Voice typing">${ico('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/>')}</button>
 <button id="csSend" aria-label="Send">${ico('<path d="M12 19V5M6 11l6-6 6 6"/>')}</button></div></div></div>`);
 
+/* Main colour of the logo; startGenerate() in index.html uses this */
+window.logoColor = async file => {
+  const img = await createImageBitmap(file), c = document.createElement("canvas"); c.width = c.height = 48;
+  const x = c.getContext("2d"); x.drawImage(img, 0, 0, 48, 48);
+  const d = x.getImageData(0, 0, 48, 48).data, bins = {};
+  for (let i = 0; i < d.length; i += 4) {
+    const [r, g, b, al] = d.slice(i, i + 4), sat = Math.max(r, g, b) - Math.min(r, g, b);
+    if (al < 200 || sat < 60) continue;
+    const o = bins[[r, g, b].map(v => v >> 5).join()] ||= { w: 0, r: 0, g: 0, b: 0, n: 0 };
+    o.w += sat; o.n++; o.r += r; o.g += g; o.b += b;
+  }
+  const top = Object.values(bins).sort((p, q) => q.w - p.w)[0];
+  return top ? "#" + [top.r, top.g, top.b].map(v => Math.round(v / top.n).toString(16).padStart(2, "0")).join("") : "";
+};
 let pic = null, busy = false, snow = 0;
 function say(text, me, img) {
   const d = document.createElement("div"); d.className = "csMsg" + (me ? " me" : " glass");
