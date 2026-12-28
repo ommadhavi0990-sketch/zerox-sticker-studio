@@ -45,15 +45,15 @@ window.logoColor = async file => {
   const top = Object.values(bins).sort((p, q) => q.w - p.w)[0];
   return top ? "#" + [top.r, top.g, top.b].map(v => Math.round(v / top.n).toString(16).padStart(2, "0")).join("") : "";
 };
-let pic = null, busy = false, snow = 0;
+let pic = null, busy = false, live = null;
 function say(text, me, img) {
   const d = document.createElement("div"); d.className = "csMsg" + (me ? " me" : " glass");
   if (img) d.append(Object.assign(document.createElement("img"), { src: img }));
   d.append(document.createTextNode(text)); $("csLog").append(d); $("csLog").scrollTop = 1e9; return d;
 }
-function startSnow() {
-  cancelAnimationFrame(snow);
-  const c = $("csSnow"), x = c.getContext("2d");
+function startSnow(c) {
+  cancelAnimationFrame(c.frame);
+  const x = c.getContext("2d");
   c.width = innerWidth; c.height = innerHeight;
   const f = Array.from({ length: 100 }, () => ({ x: Math.random() * c.width, y: Math.random() * c.height, r: Math.random() * 2.2 + .6 }));
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -63,7 +63,7 @@ function startSnow() {
       p.y = (p.y + p.r * .35) % c.height; p.x += Math.sin(p.y / 45) * .3;
       x.globalAlpha = p.r / 3.2; x.beginPath(); x.arc(p.x, p.y, p.r, 0, 7); x.fill();
     }
-    if (!still) snow = requestAnimationFrame(draw);
+    if (!still) c.frame = requestAnimationFrame(draw);
   })();
 }
 
@@ -116,6 +116,7 @@ function setPic(file) {
 async function send() {
   const text = $("csText").value.trim(), file = pic;
   if (busy || (!text && !file)) return;
+  if (!file && tryTheme(text)) { $("csText").value = ""; return; }
   if (!selected.fields.length) return say("Is sticker ka design fixed hai, naam ya logo nahi badal sakta. Koi doosra sticker chuno.");
   busy = true; $("csSend").disabled = true;
   $("csText").value = ""; setPic(null);
@@ -127,7 +128,9 @@ async function send() {
     if (!done.length) return;
     const wait = say(done.join("\n") + "\n\nSticker ban raha hai...");
     window.userColor = "";
+    live = wait;
     await startGenerate();
+    live = null;
     if ($("resultBox").style.display === "none") wait.textContent = "Nahi bana. GitHub connect hai ya nahi dekho, phir dobara bhejo. Poora error Manual edit ke logs mein hai.";
     else {
       wait.textContent = "Ye lo, sticker ready hai.";
@@ -136,17 +139,17 @@ async function send() {
     }
     $("csLog").scrollTop = 1e9;
   } catch (e) { say("Error: " + e.message); }
-  finally { busy = false; $("csSend").disabled = false; }
+  finally { live = null; busy = false; $("csSend").disabled = false; }
 }
 
-const close = () => { $("cs").style.display = "none"; cancelAnimationFrame(snow); };
+const close = () => { $("cs").style.display = "none"; cancelAnimationFrame($("csSnow").frame); };
 window.openChat = id => {
-  $("cs").style.display = "flex"; startSnow();
+  $("cs").style.display = "flex"; startSnow($("csSnow"));
   if (busy) return;
   selectSticker(id, false); clearLogo(); setPic(null); window.userColor = "";
   $("csLog").innerHTML = ""; $("csText").value = ""; $("csName").textContent = selected.name;
   const d = say(""); d.append(Object.assign(document.createElement("video"), { src: selected.preview, autoplay: true, loop: true, muted: true, playsInline: true }),
-    document.createTextNode(selected.fields.length ? "Logo + se lagao, phir naam aur @username likh ke bhejo.\nJaise: ZEROX STORE @zerox" : "Is sticker ka design fixed hai, isme naam ya logo nahi badalta. Manual edit se ise ban sakte ho."));
+    document.createTextNode(selected.fields.length ? "Logo + se lagao, phir naam aur @username likh ke bhejo.\nJaise: ZEROX STORE @zerox\nLook badalne ke liye: gold theme, ice ui" : "Is sticker ka design fixed hai, isme naam ya logo nahi badalta. Manual edit se ise ban sakte ho."));
 };
 $("csBack").onclick = close;
 $("csManual").onclick = () => { close(); $("editorSection").scrollIntoView(); };
@@ -155,12 +158,57 @@ $("csFile").onchange = e => { setPic(e.target.files[0] || null); e.target.value 
 $("csDrop").onclick = () => setPic(null);
 $("csSend").onclick = send;
 $("csText").onkeydown = e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } };
+let rec = null;
 $("csMic").onclick = () => {
+  if (rec) return rec.stop();
   const R = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!R) return say("Is browser mein voice nahi chalti. Chrome mein kholo.");
-  const r = new R(); r.lang = "en-IN";
-  r.onresult = e => $("csText").value += e.results[0][0].transcript;
-  r.onerror = e => say("Mic error: " + e.error);
-  r.start();
+  const help = "Keyboard wala mic daba ke bolo, wo har jagah chalta hai.";
+  if (!R) return say("Yahan voice button nahi chalta. " + help);
+  rec = new R(); rec.lang = "en-IN";
+  const mic = $("csMic");
+  rec.onresult = e => $("csText").value = ($("csText").value + " " + e.results[0][0].transcript).trim();
+  rec.onerror = e => {
+    if (e.error === "aborted") return;
+    say((e.error === "no-speech" ? "Awaaz sunai nahi di, dobara try karo." : e.error === "not-allowed" ? "Mic ki permission band hai. " + help : "Voice yahan nahi chal payi. " + help));
+  };
+  rec.onend = () => { rec = null; mic.style.background = ""; };
+  try { rec.start(); mic.style.background = "#e5484d"; } catch { rec = null; say(help); }
 };
+
+/* UI themes: picked from words in the message, saved on this device */
+const THEMES = {
+  ice:    ["#061222", "#0c2038", "#38bdf8", "#bae6fd", /ice|baraf|barf|icy|snow|frost|glass|premium|classy|tagda/i],
+  gold:   ["#0f0c05", "#201a0b", "#c79a2b", "#fde68a", /gold|royal|luxury|sona/i],
+  neon:   ["#0a0614", "#190f2e", "#d946ef", "#f5d0fe", /neon|purple|gaming|pink/i],
+  red:    ["#130608", "#260d11", "#e5484d", "#fecaca", /red|laal|fire/i],
+  black:  ["#000000", "#101012", "#52525b", "#e4e4e7", /black|kala|simple|minimal/i],
+};
+const style = document.head.appendChild(document.createElement("style"));
+function theme(name) {
+  const [bg, surface, accent, soft] = THEMES[name] || THEMES.ice;
+  style.textContent = `body:not(.theme-light){--bg:${bg};--bg-grad:radial-gradient(120% 60% at 50% 0,${accent}40,${bg} 65%);--surface:${surface}cc;--surface-2:${surface};--border:${soft}30;--accent:${accent};--accent-hover:${accent};--accent-soft:${accent}26;--accent-text:${soft};--input-bg:${bg};--stage-a:${surface};--stage-b:${bg}}
+body:not(.theme-light) :is(.card,.editor,header){backdrop-filter:blur(14px);border-radius:20px;box-shadow:inset 0 1px #ffffff1f,0 10px 28px #0006}
+#cs{background:radial-gradient(90% 55% at 15% 0,${accent}66,transparent),${bg}}
+.csMsg.me,#cs #csSend{background:${accent};color:#fff;text-shadow:0 1px 2px #0008}`;
+  localStorage.setItem("zss_look", name);
+}
+theme(localStorage.getItem("zss_look") || "ice");
+window.tryTheme = text => {
+  if (!/\b(ui|theme|look|design)\b/i.test(text)) return false;
+  const name = Object.keys(THEMES).find(k => THEMES[k][4].test(text));
+  if (name) { theme(name); say(`Look badal diya: ${name}. Ye sirf tumhare is phone par hai.`); }
+  else say("Ye looks hain: ice, gold, neon, red, black. Jaise likho: gold theme");
+  return true;
+};
+
+/* show live render status inside the chat bubble */
+const siteStatus = window.setStatus;
+window.setStatus = (icon, title, sub, pct, url) => {
+  siteStatus(icon, title, sub, pct, url);
+  if (live) live.textContent = `${title} ${pct}%`;
+};
+
+const air = document.body.appendChild(document.createElement("canvas"));
+air.style.cssText = "position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:30;opacity:.45";
+startSnow(air);
 })();
