@@ -57,13 +57,17 @@ function startSnow(c) {
   c.width = innerWidth; c.height = innerHeight;
   const f = Array.from({ length: 100 }, () => ({ x: Math.random() * c.width, y: Math.random() * c.height, r: Math.random() * 2.2 + .6 }));
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  (function draw() {
+  let last = 0;
+  (function draw(now = 0) {
+    if (!still) c.frame = requestAnimationFrame(draw);
+    const open = document.getElementById("cs").style.display === "flex";
+    if (document.hidden || (open && c.id !== "csSnow") || (now && now - last < 32)) return;
+    const step = last ? Math.min((now - last) / 16.7, 3) : 1; last = now;
     x.clearRect(0, 0, c.width, c.height); x.fillStyle = "#fff";
     for (const p of f) {
-      p.y = (p.y + p.r * .35) % c.height; p.x += Math.sin(p.y / 45) * .3;
+      p.y = (p.y + p.r * .35 * step) % c.height; p.x += Math.sin(p.y / 45) * .3;
       x.globalAlpha = p.r / 3.2; x.beginPath(); x.arc(p.x, p.y, p.r, 0, 7); x.fill();
     }
-    if (!still) c.frame = requestAnimationFrame(draw);
   })();
 }
 
@@ -116,6 +120,12 @@ function setPic(file) {
 async function send() {
   const text = $("csText").value.trim(), file = pic;
   if (busy || (!text && !file)) return;
+  if (!file && /bana(o| ?do| ?kar| ?de)|naya|new sticker|animation|add kar/i.test(text)) {
+    say(text, true); $("csText").value = "";
+    const d = say("Ye kaam form se nahi hoga, iske liye AI chahiye. Neeche button dabao, prompt copy karke kisi bhi AI ko bhej do.\n"), b = document.createElement("button");
+    b.textContent = "AI Edit Link kholo"; b.style.cssText = "width:auto;padding:0 14px;background:#ffffff22;border-radius:22px";
+    b.onclick = () => openAI(text); d.append(b); return;
+  }
   if (!file && tryTheme(text)) { $("csText").value = ""; return; }
   if (!selected.fields.length) return say("Is sticker ka design fixed hai, naam ya logo nahi badal sakta. Koi doosra sticker chuno.");
   busy = true; $("csSend").disabled = true;
@@ -142,9 +152,10 @@ async function send() {
   finally { live = null; busy = false; $("csSend").disabled = false; }
 }
 
-const close = () => { $("cs").style.display = "none"; cancelAnimationFrame($("csSnow").frame); };
+const close = () => { $("cs").style.display = "none"; cancelAnimationFrame($("csSnow").frame); if (rec) rec.abort(); setupVideoObserver(); };
 window.openChat = id => {
   $("cs").style.display = "flex"; startSnow($("csSnow"));
+  videoObserver?.disconnect(); document.querySelectorAll("#gallery video, #selectedVideo").forEach(v => v.pause());
   if (busy) return;
   selectSticker(id, false); clearLogo(); setPic(null); window.userColor = "";
   $("csLog").innerHTML = ""; $("csText").value = ""; $("csName").textContent = selected.name;
@@ -163,16 +174,29 @@ $("csMic").onclick = () => {
   if (rec) return rec.stop();
   const R = window.SpeechRecognition || window.webkitSpeechRecognition;
   const help = "Keyboard wala mic daba ke bolo, wo har jagah chalta hai.";
-  if (!R) return say("Yahan voice button nahi chalta. " + help);
-  rec = new R(); rec.lang = "en-IN";
-  const mic = $("csMic");
-  rec.onresult = e => $("csText").value = ($("csText").value + " " + e.results[0][0].transcript).trim();
-  rec.onerror = e => {
-    if (e.error === "aborted") return;
-    say((e.error === "no-speech" ? "Awaaz sunai nahi di, dobara try karo." : e.error === "not-allowed" ? "Mic ki permission band hai. " + help : "Voice yahan nahi chal payi. " + help));
+  const tg = window.Telegram?.WebApp;
+  const fail = msg => {
+    const d = say(msg + " " + help);
+    if (!tg?.initData) return;
+    const b = document.createElement("button"); b.textContent = "Chrome mein kholo";
+    b.style.cssText = "width:auto;padding:0 14px;background:#ffffff22;border-radius:22px";
+    b.onclick = () => tg.openLink(location.origin + location.pathname, { try_browser: "chrome" }); d.append(b);
   };
-  rec.onend = () => { rec = null; mic.style.background = ""; };
-  try { rec.start(); mic.style.background = "#e5484d"; } catch { rec = null; say(help); }
+  if (!R) return fail("Yahan voice button nahi chalta.");
+  const mic = $("csMic"), box = $("csText"), before = box.value.trim();
+  const r = rec = new R(); r.lang = "en-IN"; r.continuous = true; r.interimResults = true;
+  r.onresult = e => {
+    const said = Array.from(e.results, x => x[0].transcript.trim()).join(" ")
+      .replace(/\b(at the rate( of)?|at rate)\s*/gi, "@");
+    box.value = (before + " " + said).trim();
+  };
+  r.onerror = e => {
+    if (e.error === "aborted") return;
+    if (e.error === "no-speech") say("Awaaz sunai nahi di, dobara try karo.");
+    else fail(e.error === "not-allowed" ? "Mic ki permission band hai." : e.error === "network" ? "Voice ko internet chahiye, net check karo." : "Voice yahan nahi chal payi.");
+  };
+  r.onend = () => { rec = null; mic.style.background = ""; };
+  try { r.start(); mic.style.background = "#e5484d"; } catch { rec = null; fail("Mic chalu nahi hua."); }
 };
 
 /* UI themes: picked from words in the message, saved on this device */
@@ -187,7 +211,7 @@ const style = document.head.appendChild(document.createElement("style"));
 function theme(name) {
   const [bg, surface, accent, soft] = THEMES[name] || THEMES.ice;
   style.textContent = `body:not(.theme-light){--bg:${bg};--bg-grad:radial-gradient(120% 60% at 50% 0,${accent}40,${bg} 65%);--surface:${surface}cc;--surface-2:${surface};--border:${soft}30;--accent:${accent};--accent-hover:${accent};--accent-soft:${accent}26;--accent-text:${soft};--input-bg:${bg};--stage-a:${surface};--stage-b:${bg}}
-body:not(.theme-light) :is(.card,.editor,header){backdrop-filter:blur(14px);border-radius:20px;box-shadow:inset 0 1px #ffffff1f,0 10px 28px #0006}
+body:not(.theme-light) :is(.card,.editor,header){backdrop-filter:blur(6px);border-radius:20px;box-shadow:inset 0 1px #ffffff1f,0 10px 28px #0006}
 #cs{background:radial-gradient(90% 55% at 15% 0,${accent}66,transparent),${bg}}
 .csMsg.me,#cs #csSend{background:${accent};color:#fff;text-shadow:0 1px 2px #0008}`;
   localStorage.setItem("zss_look", name);

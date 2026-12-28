@@ -643,10 +643,7 @@ let videosUnlocked = false;
 function unlockAllVisibleVideos() {
   if (videosUnlocked) return;
   videosUnlocked = true;
-  document.querySelectorAll("#gallery video, #selectedVideo").forEach(v => {
-    v.muted = true;
-    v.play().catch(() => {});
-  });
+  setupVideoObserver();
 }
 document.addEventListener("pointerdown", unlockAllVisibleVideos, { once: true, passive: true });
 
@@ -655,7 +652,6 @@ function setupVideoObserver() {
   const vids = document.querySelectorAll("#gallery video");
   vids.forEach(v => {
     v.muted = true; v.defaultMuted = true;
-    v.addEventListener("loadeddata", () => { v.play().catch(() => {}); }, { once: true });
   });
   if (!("IntersectionObserver" in window)) {
     vids.forEach(v => v.play().catch(() => {}));
@@ -666,7 +662,7 @@ function setupVideoObserver() {
       if (ent.isIntersecting) ent.target.play().catch(() => {});
       else ent.target.pause();
     }
-  }, { rootMargin: "160px 0px" });
+  }, { rootMargin: "0px" });
   vids.forEach(v => videoObserver.observe(v));
 }
 
@@ -686,7 +682,7 @@ function renderGallery() {
     card.onclick = () => { openChat(item.id); };
     card.innerHTML = `
       <div class="preview-box">
-        <video src="${item.preview}" autoplay preload="metadata" loop muted playsinline></video>
+        <video src="${item.preview}" preload="metadata" loop muted playsinline></video>
         <span class="dim-badge">${item.dimensions}</span>
       </div>
       <div class="card-body">
@@ -1067,6 +1063,7 @@ async function extractWebmFromZip(arrayBuffer) {
 
 init();
 </script>
-<script src="chat.js?v=7"></script>
+<script src="chat.js?v=8"></script>
+<script src="ai.js?v=1"></script>
 </body>
 </html>
