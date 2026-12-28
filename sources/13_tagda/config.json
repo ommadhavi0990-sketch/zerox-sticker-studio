@@ -1,0 +1,48 @@
+{
+ "input": "assets/sticker.webm",
+ "output": "ZEROX_sticker_tagda.webm",
+ "colors": {
+  "water": [
+   225,
+   70,
+   5
+  ],
+  "wave_line": [
+   255,
+   215,
+   110
+  ],
+  "bubble": [
+   255,
+   230,
+   170,
+   255
+  ],
+  "glow": [
+   255,
+   95,
+   10
+  ],
+  "lightning": [
+   255,
+   235,
+   150
+  ],
+  "sparkle": [
+   255,
+   250,
+   210
+  ]
+ },
+ "enhance": {
+  "color": 1.18,
+  "contrast": 1.1,
+  "sharpen_percent": 90
+ },
+ "timing": {
+  "water_start": 0.8,
+  "water_duration": 1.1,
+  "lightning_from": 0.25,
+  "lightning_to": 2.7
+ }
+}

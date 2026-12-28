@@ -1,5 +1,47 @@
 [
   {
+    "id": "12_payment_water",
+    "name": "Payment Water Fill",
+    "tag": "Payment • Water & Glass",
+    "category": "payment",
+    "dimensions": "512x148",
+    "engine": "py_water",
+    "target": "build/zerox_water.webm",
+    "preview": "previews/12_payment_water.webm",
+    "fields": [
+      {
+        "key": "title",
+        "label": "Main Heading",
+        "default": "PAYMENT RECEIVED"
+      },
+      {
+        "key": "name",
+        "label": "Store Name",
+        "default": "ZEROX BGMI STORE"
+      },
+      {
+        "key": "dm",
+        "label": "DM Username",
+        "default": "@ONExZEROXX"
+      }
+    ],
+    "logo_path": "assets/store.jpg",
+    "logo_mode": "jpg"
+  },
+  {
+    "id": "13_tagda",
+    "name": "Tagda Water & Lightning",
+    "tag": "Fixed design • name/logo nahi badalta",
+    "category": "brand",
+    "dimensions": "512x208",
+    "engine": "py_tagda",
+    "target": "ZEROX_sticker_tagda.webm",
+    "preview": "previews/13_tagda.webm",
+    "fields": [],
+    "logo_path": "assets/unused.jpg",
+    "logo_mode": "jpg"
+  },
+  {
     "id": "pro_cyber_glitch",
     "name": "Cyber Reactor & RGB Glitch",
     "tag": "Exclusive 3D • Arc Rings & Glitch",

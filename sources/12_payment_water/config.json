@@ -1,0 +1,272 @@
+{
+ "title": "ZEROX GFX",
+ "line2": "DM  @ONExZEROXX",
+ "pay_title": "PAYMENT RECEIVED",
+ "pay_line2": "THANK YOU  \u2022  ZEROX GFX",
+ "logo_file": "assets/store.jpg",
+ "logo_crop": null,
+ "stamp_text": "PAID",
+ "verify_text": "VERIFYING",
+ "colors": {
+  "white": [
+   255,
+   255,
+   255
+  ],
+  "purple": [
+   165,
+   45,
+   255
+  ],
+  "lilac": [
+   215,
+   165,
+   255
+  ],
+  "dark": [
+   16,
+   3,
+   32
+  ],
+  "green": [
+   40,
+   235,
+   130
+  ],
+  "gold": [
+   255,
+   200,
+   60
+  ],
+  "cyan": [
+   0,
+   235,
+   255
+  ],
+  "pink": [
+   255,
+   40,
+   170
+  ],
+  "liquid_front": [
+   96,
+   20,
+   175
+  ],
+  "liquid_back": [
+   190,
+   90,
+   255
+  ],
+  "chevron": [
+   190,
+   80,
+   255
+  ],
+  "letter_shadow": [
+   70,
+   10,
+   130
+  ]
+ },
+ "bar_gradient": [
+  [
+   0,
+   [
+    20,
+    4,
+    40
+   ]
+  ],
+  [
+   0.2,
+   [
+    92,
+    30,
+    160
+   ]
+  ],
+  [
+   0.5,
+   [
+    22,
+    4,
+    46
+   ]
+  ],
+  [
+   0.8,
+   [
+    10,
+    1,
+    22
+   ]
+  ],
+  [
+   1,
+   [
+    70,
+    20,
+    120
+   ]
+  ]
+ ],
+ "success_gradient": [
+  [
+   0,
+   [
+    8,
+    70,
+    46
+   ]
+  ],
+  [
+   0.5,
+   [
+    3,
+    30,
+    22
+   ]
+  ],
+  [
+   1,
+   [
+    10,
+    90,
+    58
+   ]
+  ]
+ ],
+ "liquid_shell_gradient": [
+  [
+   0,
+   [
+    30,
+    8,
+    56
+   ]
+  ],
+  [
+   1,
+   [
+    8,
+    0,
+    18
+   ]
+  ]
+ ],
+ "sticker": {
+  "name": "ZEROX BGMI STORE",
+  "dm": "@ONExZEROXX",
+  "title": "PAYMENT RECEIVED",
+  "frames": 87,
+  "colors": {
+   "gold": [
+    255,
+    200,
+    60
+   ],
+   "red": [
+    255,
+    45,
+    55
+   ],
+   "panel_bg": [
+    18,
+    8,
+    14,
+    215
+   ],
+   "water_back": [
+    255,
+    120,
+    40,
+    170
+   ],
+   "water_front": [
+    200,
+    10,
+    35,
+    215
+   ],
+   "wave_line": [
+    255,
+    220,
+    120,
+    255
+   ],
+   "chip_fill": [
+    120,
+    8,
+    14
+   ],
+   "title_shadow": [
+    150,
+    15,
+    10
+   ],
+   "title_gradient": [
+    [
+     0,
+     [
+      255,
+      255,
+      255
+     ]
+    ],
+    [
+     0.3,
+     [
+      255,
+      250,
+      205
+     ]
+    ],
+    [
+     0.47,
+     [
+      255,
+      205,
+      50
+     ]
+    ],
+    [
+     0.55,
+     [
+      255,
+      150,
+      0
+     ]
+    ],
+    [
+     0.75,
+     [
+      255,
+      235,
+      120
+     ]
+    ],
+    [
+     1,
+     [
+      255,
+      190,
+      30
+     ]
+    ]
+   ]
+  },
+  "timing": {
+   "water_start": 0.45,
+   "water_duration": 1.5,
+   "title_start": 0.6,
+   "chip_start": 1.3,
+   "chip_type_start": 1.35,
+   "tick_start": 1.6,
+   "shine": [
+    1.8,
+    2.35
+   ]
+  }
+ }
+}

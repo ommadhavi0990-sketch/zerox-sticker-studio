@@ -47,7 +47,11 @@ def patch_config(work_dir: str, meta: dict, params: dict, has_custom_logo: bool)
         cfg = json.load(f)
 
     eng = meta["engine"]
-    if eng == "py_pack":
+    if eng == "py_water":
+        for k in ("title", "name", "dm"):
+            if str(params.get(k, "")).strip():
+                cfg["sticker"][k] = str(params[k]).strip()
+    elif eng == "py_pack":
         for k in ("title", "line2", "pay_title", "pay_line2", "stamp_text", "verify_text"):
             if k in params and str(params[k]).strip():
                 cfg[k] = str(params[k]).strip()
@@ -96,7 +100,13 @@ def patch_config(work_dir: str, meta: dict, params: dict, has_custom_logo: bool)
 
 def render_source(work_dir: str, meta: dict, cfg: dict) -> str:
     eng = meta["engine"]
-    if eng == "py_pack":
+    if eng == "py_water":
+        subprocess.run([sys.executable, "-B", "water.py"], cwd=work_dir, check=True)
+        return os.path.join(work_dir, meta["target"])
+    elif eng == "py_tagda":
+        subprocess.run([sys.executable, "-B", "up.py"], cwd=work_dir, check=True)
+        return os.path.join(work_dir, meta["target"])
+    elif eng == "py_pack":
         target = meta["target"]
         subprocess.run([sys.executable, "render.py", target], cwd=work_dir, check=True)
         return os.path.join(work_dir, "build", f"{target}.webm")
@@ -288,7 +298,8 @@ def main():
             process_logo(logo_bytes, target_logo, meta["logo_mode"], fit=args.logo_fit)
 
         cfg = patch_config(work_dir, meta, params, has_custom_logo=bool(logo_bytes))
-        apply_theme(work_dir, str(params.get("theme_color", "")), meta["logo_path"])
+        if meta["engine"] != "py_tagda":  # fixed artwork: recolouring only the effects looks wrong
+            apply_theme(work_dir, str(params.get("theme_color", "")), meta["logo_path"])
         rendered_path = render_source(work_dir, meta, cfg)
         if not os.path.isfile(rendered_path):
             raise RuntimeError(f"Expected output not found: {rendered_path}")
