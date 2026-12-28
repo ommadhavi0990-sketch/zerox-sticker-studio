@@ -191,6 +191,10 @@ def apply_theme(work_dir: str, color: str, logo_path: str = ""):
         # shape coordinates look like colours: leave draw-call boxes alone
         if re.search(r"(rectangle|ellipse|arc|pieslice|chord|line|polygon|crop|paste|resize)\(\s*\[?\s*$", m.string[max(0, m.start() - 30):m.start()]):
             return m[0]
+        # numbers passed to a function or used as an index are not a colour (rgb()/rgba() are)
+        before = m.string[max(0, m.start() - 12):m.start()]
+        if re.search(r"[\w\]\)]$", before) and not re.search(r"rgba?$", before):
+            return m[0]
         rgb = [int(m[i]) for i in (2, 4, 6)]
         coords = re.search(r"(rectangle|ellipse|arc|line|crop|chord|pieslice|polygon|paste|point)\($", m.string[:m.start()])
         new = move(rgb) if max(rgb) <= 255 and not coords else None
