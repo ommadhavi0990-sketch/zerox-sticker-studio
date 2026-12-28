@@ -11,6 +11,7 @@ document.head.insertAdjacentHTML("beforeend", `<style>
 #csTop video{height:110px;display:block;margin:auto}#csLog{flex:1;overflow-y:auto}
 .csMsg{margin:6px 0;padding:10px 12px;border-radius:14px;background:#ffffff14;white-space:pre-wrap;width:fit-content;max-width:88%}
 .csMsg.me{margin-left:auto;background:#3b6ef5}.csMsg video,.csMsg img{max-width:240px;width:100%;display:block}
+#csName,#csKey{display:block;width:100%;margin:4px 0;padding:9px;font-size:16px}
 #csText{flex:1;min-width:0;border-radius:12px;border:1px solid #ffffff2b;background:#0009;color:#fff;padding:11px;font-size:16px}
 </style>`);
 document.body.insertAdjacentHTML("beforeend", `<div id="cs"><canvas id="csSnow"></canvas>
@@ -29,10 +30,16 @@ function drawAccounts() {
   if (a.length) s.value = Math.min(current(), a.length - 1);
 }
 function addAccount() {
-  const name = prompt("Account ka naam"); if (!name) return;
-  const key = (prompt("Anthropic API key (sk-ant-...)") || "").trim(); if (!key) return;
-  const a = accounts(); a.push({ name, key });
-  localStorage.setItem("zss_ai", JSON.stringify(a)); localStorage.setItem("zss_ai_i", a.length - 1); drawAccounts();
+  if ($("csNew")) return $("csNew").remove();
+  $("csLog").insertAdjacentHTML("beforeend", `<div id="csNew" class="csMsg"><input id="csName" placeholder="Account ka naam"> <input id="csKey" type="password" placeholder="API key (sk-ant-...)"> <button id="csSave">Save account</button></div>`);
+  $("csSave").onclick = () => {
+    const name = $("csName").value.trim(), key = $("csKey").value.trim();
+    if (!name || !key) return;
+    const a = accounts(); a.push({ name, key });
+    localStorage.setItem("zss_ai", JSON.stringify(a)); localStorage.setItem("zss_ai_i", a.length - 1);
+    drawAccounts(); $("csNew").remove(); say(name + " add ho gaya.");
+  };
+  $("csLog").scrollTop = 1e9;
 }
 function say(text, me) {
   const d = document.createElement("div"); d.className = "csMsg" + (me ? " me" : ""); d.textContent = text;
