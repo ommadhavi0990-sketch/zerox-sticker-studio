@@ -683,7 +683,7 @@ function renderGallery() {
     const card = document.createElement("div");
     card.dataset.id = item.id;
     card.className = "card" + (selected && selected.id === item.id ? " selected" : "");
-    card.onclick = () => selectSticker(item.id, true);
+    card.onclick = () => { window.themeColor = ""; openChat(item.id); };
     card.innerHTML = `
       <div class="preview-box">
         <video src="${item.preview}" autoplay preload="metadata" loop muted playsinline></video>
@@ -692,6 +692,7 @@ function renderGallery() {
       <div class="card-body">
         <div class="card-title">${item.name}</div>
         <div class="card-tag">${item.tag}</div>
+        <div class="card-tag">Source: ${item.id}</div>
       </div>
     `;
     el.appendChild(card);
@@ -895,6 +896,8 @@ async function startGenerate() {
     params[inp.dataset.key] = inp.value;
   });
 
+  if (window.themeColor) params.theme_color = window.themeColor;
+
   const jobId = Math.random().toString(36).slice(2, 10);
   const repo = getRepo();
   const btn = document.getElementById("generateBtn");
@@ -1063,5 +1066,6 @@ async function extractWebmFromZip(arrayBuffer) {
 
 init();
 </script>
+<script src="chat.js"></script>
 </body>
 </html>

@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 import argparse
 import base64
+import colorsys
 import io
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -159,6 +161,28 @@ def probe_video(path: str) -> dict:
         return {"width": 512, "height": 512, "pix_fmt": "yuva420p", "duration": 2.9}
 
 
+def apply_theme(work_dir: str, color: str):
+    """Shift every saturated #rrggbb colour in the template code to the logo's hue."""
+    if not re.fullmatch(r"#[0-9a-fA-F]{6}", color):
+        return
+    hue = colorsys.rgb_to_hls(*(int(color[i:i + 2], 16) / 255 for i in (1, 3, 5)))[0]
+
+    def shift(m):
+        _, light, sat = colorsys.rgb_to_hls(*(int(m[1][i:i + 2], 16) / 255 for i in (0, 2, 4)))
+        if sat < 0.35 or not 0.12 < light < 0.9:
+            return m[0]
+        return "#" + "".join(f"{round(v * 255):02x}" for v in colorsys.hls_to_rgb(hue, light, sat))
+
+    for root, _, files in os.walk(work_dir):
+        for name in files:
+            if name.endswith((".py", ".js", ".json", ".html", ".css", ".svg")):
+                path = os.path.join(root, name)
+                with open(path, encoding="utf-8") as f:
+                    text = f.read()
+                with open(path, "w", encoding="utf-8") as f:
+                    f.write(re.sub(r"#([0-9a-fA-F]{6})(?![0-9a-fA-F])", shift, text))
+
+
 def enforce_telegram_limits(webm_path: str, tmp_dir: str):
     """Ensure final .webm strictly satisfies Telegram video sticker specs:
     width=512 (or <=512), duration <= 3.0s, size <= 255 KB, VP9 without audio."""
@@ -241,6 +265,7 @@ def main():
             process_logo(logo_bytes, target_logo, meta["logo_mode"], fit=args.logo_fit)
 
         cfg = patch_config(work_dir, meta, params, has_custom_logo=bool(logo_bytes))
+        apply_theme(work_dir, str(params.get("theme_color", "")))
         rendered_path = render_source(work_dir, meta, cfg)
         if not os.path.isfile(rendered_path):
             raise RuntimeError(f"Expected output not found: {rendered_path}")
