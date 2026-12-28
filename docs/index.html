@@ -347,7 +347,6 @@
         <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
         <span>2. Customize Text &amp; Logo</span>
       </h2>
-      <button type="button" class="btn" onclick="openChat(selected.id)">Chat se change karo (API key)</button>
       <div id="fieldsContainer"></div>
 
       <div class="field">
@@ -684,7 +683,7 @@ function renderGallery() {
     const card = document.createElement("div");
     card.dataset.id = item.id;
     card.className = "card" + (selected && selected.id === item.id ? " selected" : "");
-    card.onclick = () => { window.userColor = ""; selectSticker(item.id, true); };
+    card.onclick = () => { openChat(item.id); };
     card.innerHTML = `
       <div class="preview-box">
         <video src="${item.preview}" autoplay preload="metadata" loop muted playsinline></video>
@@ -1068,6 +1067,6 @@ async function extractWebmFromZip(arrayBuffer) {
 
 init();
 </script>
-<script src="chat.js?v=3"></script>
+<script src="chat.js?v=4"></script>
 </body>
 </html>
