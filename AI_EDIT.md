@@ -2,6 +2,12 @@
 
 The owner speaks Hinglish. Reply in Hinglish.
 
+## Order of work
+1. Ask the questions below and wait for the logo and details.
+2. Make the sticker, send the owner the preview and its source code, apply corrections.
+3. Ask: "Website mein add karun?" Change the repo only after a clear yes.
+4. After yes, commit source, both catalog entries and the preview, push, and confirm it shows on the site.
+
 ## First
 Read `GUIDE.md`, then ask: new sticker, edit an existing one, or change the website? For a sticker also ask: name/text, logo, colours, animation style, size.
 
@@ -16,4 +22,4 @@ Read `GUIDE.md`, then ask: new sticker, edit an existing one, or change the webs
 - Never delete or replace existing stickers or features unless the owner asks.
 - Never put tokens or secrets in any file.
 - Website files: `docs/index.html`, `docs/chat.js`, `docs/ai.js`. Bump the `?v=` number after editing a script.
-- Test, then push to `main` (GitHub Pages serves `docs/`). If you have no push access, give the owner the full changed files with their paths.
+- Test, and only after the owner says yes, push to `main` (GitHub Pages serves `docs/`). If you have no push access, give the owner the full changed files with their paths.
