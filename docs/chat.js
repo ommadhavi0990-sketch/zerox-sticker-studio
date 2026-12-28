@@ -76,7 +76,7 @@ function shrink(file) {
     return c.toDataURL("image/jpeg", .85).split(",")[1];
   });
 }
-async function logoColor(file) {
+window.logoColor = async function logoColor(file) {
   const img = await createImageBitmap(file), c = document.createElement("canvas"); c.width = c.height = 48;
   const x = c.getContext("2d"); x.drawImage(img, 0, 0, 48, 48);
   const d = x.getImageData(0, 0, 48, 48).data, bins = {};
@@ -131,9 +131,9 @@ async function send() {
     document.querySelectorAll("#fieldsContainer input").forEach(i => { if (out.params?.[i.dataset.key] != null) i.value = out.params[i.dataset.key]; });
     if (out.use_logo && files.length) {
       rawImageFile = files.at(-1); await processLogoClient();
-      window.themeColor = await logoColor(rawImageFile);
+      window.userColor = "";
     }
-    if (/^#[0-9a-f]{6}$/i.test(out.color || "")) window.themeColor = out.color;
+    if (/^#[0-9a-f]{6}$/i.test(out.color || "")) window.userColor = out.color;
     if (out.generate) {
       const wait = say("Sticker ban raha hai...");
       await startGenerate();

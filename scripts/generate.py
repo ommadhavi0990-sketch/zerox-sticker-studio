@@ -161,26 +161,49 @@ def probe_video(path: str) -> dict:
         return {"width": 512, "height": 512, "pix_fmt": "yuva420p", "duration": 2.9}
 
 
-def apply_theme(work_dir: str, color: str):
-    """Shift every saturated #rrggbb colour in the template code to the logo's hue."""
+def apply_theme(work_dir: str, color: str, logo_path: str = ""):
+    """Move the template's saturated colours (code and image layers) to the logo's hue."""
     if not re.fullmatch(r"#[0-9a-fA-F]{6}", color):
         return
     hue = colorsys.rgb_to_hls(*(int(color[i:i + 2], 16) / 255 for i in (1, 3, 5)))[0]
 
-    def shift(m):
-        _, light, sat = colorsys.rgb_to_hls(*(int(m[1][i:i + 2], 16) / 255 for i in (0, 2, 4)))
-        if sat < 0.35 or not 0.12 < light < 0.9:
-            return m[0]
-        return "#" + "".join(f"{round(v * 255):02x}" for v in colorsys.hls_to_rgb(hue, light, sat))
+    def move(rgb):
+        _, light, sat = colorsys.rgb_to_hls(*(v / 255 for v in rgb))
+        if sat < 0.45 or not 0.1 < light < 0.9:
+            return None
+        return [round(v * 255) for v in colorsys.hls_to_rgb(hue, light, sat)]
 
+    def hex_sub(m):
+        new = move([int(m[1][i:i + 2], 16) for i in (0, 2, 4)])
+        return "#%02x%02x%02x" % tuple(new) if new else m[0]
+
+    def tuple_sub(m):
+        # shape coordinates look like colours: leave draw-call boxes alone
+        if re.search(r"(rectangle|ellipse|arc|pieslice|chord|line|polygon|crop|paste|resize)\(\s*\[?\s*$", m.string[max(0, m.start() - 30):m.start()]):
+            return m[0]
+        rgb = [int(m[i]) for i in (2, 4, 6)]
+        coords = re.search(r"(rectangle|ellipse|arc|line|crop|chord|pieslice|polygon|paste|point)\($", m.string[:m.start()])
+        new = move(rgb) if max(rgb) <= 255 and not coords else None
+        return f"{m[1]}{new[0]}{m[3]}{new[1]}{m[5]}{new[2]}" if new else m[0]
+
+    logo = os.path.abspath(os.path.join(work_dir, logo_path))
     for root, _, files in os.walk(work_dir):
         for name in files:
+            path = os.path.abspath(os.path.join(root, name))
             if name.endswith((".py", ".js", ".json", ".html", ".css", ".svg")):
-                path = os.path.join(root, name)
                 with open(path, encoding="utf-8") as f:
                     text = f.read()
+                text = re.sub(r"#([0-9a-fA-F]{6})(?![0-9a-fA-F])", hex_sub, text)
+                text = re.sub(r"([(\[]\s*)(\d{1,3})(\s*,\s*)(\d{1,3})(\s*,\s*)(\d{1,3})(?=\s*[,)\]])", tuple_sub, text)
                 with open(path, "w", encoding="utf-8") as f:
-                    f.write(re.sub(r"#([0-9a-fA-F]{6})(?![0-9a-fA-F])", shift, text))
+                    f.write(text)
+            elif name.endswith(".png") and path != logo and "logo" not in name.replace("front_logo", ""):
+                im = Image.open(path).convert("RGBA")
+                h, sat, val = im.convert("RGB").convert("HSV").split()
+                h = Image.composite(Image.new("L", im.size, round(hue * 255)), h, sat.point(lambda v: 255 if v > 90 else 0))
+                out = Image.merge("HSV", (h, sat, val)).convert("RGBA")
+                out.putalpha(im.getchannel("A"))
+                out.save(path)
 
 
 def enforce_telegram_limits(webm_path: str, tmp_dir: str):
@@ -265,7 +288,7 @@ def main():
             process_logo(logo_bytes, target_logo, meta["logo_mode"], fit=args.logo_fit)
 
         cfg = patch_config(work_dir, meta, params, has_custom_logo=bool(logo_bytes))
-        apply_theme(work_dir, str(params.get("theme_color", "")))
+        apply_theme(work_dir, str(params.get("theme_color", "")), meta["logo_path"])
         rendered_path = render_source(work_dir, meta, cfg)
         if not os.path.isfile(rendered_path):
             raise RuntimeError(f"Expected output not found: {rendered_path}")
